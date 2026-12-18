@@ -1,3 +1,2 @@
-# app-ads.txt for ThisClose by Team Walter Games (https://iabtechlab.com/app-ads-txt/)
-# RELEASE: replace pub-0000000000000000 with the real AdMob publisher id
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# app-ads.txt for the iOS apps of Team Walter Games (ThisClose, Paint the Page) (https://iabtechlab.com/app-ads-txt/)
+google.com, pub-7738904226951665, DIRECT, f08c47fec0942fa0
