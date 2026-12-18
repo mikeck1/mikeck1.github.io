@@ -5,7 +5,7 @@
 // player is offline or the network is very slow.
 //
 // Bump CACHE_NAME only when you change the PRECACHE list below.
-const CACHE_NAME = 'thisclose-cache-v1';
+const CACHE_NAME = 'thisclose-cache-v2';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
@@ -18,6 +18,7 @@ const PRECACHE = [
   './terms.html',
   './about.html',
   './changelog.html',
+  './support.html',
   'https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js',
   'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap'
 ];

@@ -21,7 +21,8 @@ Then open http://localhost:8000. The service worker is disabled on localhost so 
 - `index.html`, `style.css`, `script.js`: the game
 - `clues.json`: the default card deck
 - `sw.js`: offline support (bump `CACHE_NAME` when the precache list changes)
-- `about.html`, `terms.html`, `privacy.html`, `changelog.html`: site pages
+- `about.html`, `terms.html`, `privacy.html`, `changelog.html`, `support.html`: site pages (privacy, terms and support also cover the iOS app)
+- `app-ads.txt`: authorized ad sellers for the iOS app's AdMob ads (the website itself has no ads)
 
 ---
 
