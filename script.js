@@ -540,6 +540,7 @@
         renderBoard();
         renderActions();
         renderDeckBadge();
+        appPromo.update();
         save();
     }
 
@@ -1318,6 +1319,127 @@
     }
 
     /* ======================================================================
+       iPhone app promotion
+       A closable banner under the game, a line after a reveal and a footer
+       link, all pointing at the App Store with a campaign token (ct) per
+       placement, so App Store Connect › App Analytics › Sources › Campaigns
+       can show what each one brings in. Counted with the anonymous usage
+       counts above: banner_shown|<ct>, banner_click|<ct>, banner_dismissed|<ct>.
+       ====================================================================== */
+
+    // Set to true once ThisClose is live on the App Store. Until then everything stays
+    // hidden unless the page URL has ?appbanner=1 (to try it out before launch).
+    const APP_STORE_LIVE = false;
+    const APP_STORE_ID = '6839904409';
+    // TODO provider token from App Store Connect (App Analytics › Sources › Campaigns › Generate a link: the pt= value).
+    // Without it the links still work, but App Analytics can't attribute them to a campaign.
+    const APP_STORE_PROVIDER_TOKEN = '';
+
+    const APP_PROMO = {
+        dismissedKey: 'thisclose.appPromo.dismissed.v1',
+        dismissDays: 90, // a closed banner comes back after this long
+        roundFrom: 2, // the after-reveal line shows from this round on
+    };
+
+    function appStoreUrl(ct) {
+        const params = new URLSearchParams();
+        if (APP_STORE_PROVIDER_TOKEN) params.set('pt', APP_STORE_PROVIDER_TOKEN);
+        params.set('ct', ct);
+        params.set('mt', '8');
+        return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?${params}`;
+    }
+
+    const appPromo = (() => {
+        const banner = $('#appPromo');
+        const roundPromo = $('#roundPromo');
+        const footerLink = $('#appFooterLink');
+
+        // ?appbanner=1 shows the promotion before launch and on any device;
+        // ?appbanner=reset also forgets that the banner was closed.
+        const param = new URLSearchParams(location.search).get('appbanner');
+        const forced = param === '1' || param === 'reset';
+        if (param === 'reset') store.remove(APP_PROMO.dismissedKey);
+
+        const ua = navigator.userAgent;
+        const iOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        const android = /Android/i.test(ua);
+        // Safari on iOS shows Apple's Smart App Banner (the apple-itunes-app meta tag), so it gets
+        // no second banner. Other iOS browsers and in-app browsers (Instagram, TikTok…) don't.
+        const iosSafari = iOS && /Safari\//.test(ua)
+            && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Ddg\/|YaBrowser|Instagram|FBAN|FBAV|FB_IAB|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|LinkedInApp|Pinterest/.test(ua);
+
+        // The app is iPhone and iPad only, so Android visitors don't see it.
+        const on = forced || (APP_STORE_LIVE && !android);
+        const bannerOn = forced || (on && !iosSafari);
+
+        const isDismissed = () => {
+            const at = store.get(APP_PROMO.dismissedKey);
+            return typeof at === 'number' && Date.now() - at < APP_PROMO.dismissDays * 86400000;
+        };
+        let dismissed = isDismissed();
+
+        const shown = new Set();
+        const countShown = (ct) => {
+            if (shown.has(ct)) return; // once per page view and placement
+            shown.add(ct);
+            usage.count(`banner_shown|${ct}`);
+        };
+
+        function showBanner() {
+            banner.hidden = false;
+            // Count the banner as shown only once it's actually on screen (on phones it's below the game).
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    if (entries.some((e) => e.isIntersecting)) {
+                        countShown('web-banner');
+                        io.disconnect();
+                    }
+                }, { threshold: 0.5 });
+                io.observe(banner);
+            } else {
+                countShown('web-banner');
+            }
+        }
+
+        function dismiss() {
+            dismissed = true;
+            store.set(APP_PROMO.dismissedKey, Date.now());
+            usage.count('banner_dismissed|web-banner');
+            const hadFocus = banner.contains(document.activeElement);
+            banner.hidden = true;
+            update();
+            if (hadFocus) $('.site-footer a')?.focus();
+        }
+
+        function start() {
+            if (!on) return;
+            for (const link of document.querySelectorAll('a[data-ct]')) link.href = appStoreUrl(link.dataset.ct);
+            footerLink.hidden = false;
+            roundPromo.hidden = false; // keeps its space so nothing jumps; update() shows the text
+            if (bannerOn && !dismissed) showBanner();
+
+            $('#appPromoClose').addEventListener('click', dismiss);
+            // Left, middle and keyboard clicks on any App Store link.
+            const onClick = (e) => {
+                const link = e.target.closest('a[data-ct]');
+                if (link && (e.type === 'click' || e.button === 1)) usage.count(`banner_click|${link.dataset.ct}`);
+            };
+            document.addEventListener('click', onClick);
+            document.addEventListener('auxclick', onClick);
+        }
+
+        // Called on every render: the after-reveal line shows once a round's score is in.
+        function update() {
+            if (!on) return;
+            const visible = !dismissed && state.phase === 'reveal' && !suspense && state.round >= APP_PROMO.roundFrom;
+            roundPromo.classList.toggle('is-visible', visible); // hidden with visibility, so it isn't focusable either
+            if (visible) countShown('web-endgame');
+        }
+
+        return { start, update };
+    })();
+
+    /* ======================================================================
        Wiring + init
        ====================================================================== */
 
@@ -1369,6 +1491,7 @@
         wireImport();
 
         state = loadState();
+        appPromo.start();
         defaultDeck = await loadDefaultDeck();
         deck = loadDeck();
         render();
