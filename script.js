@@ -1327,13 +1327,14 @@
        counts above: banner_shown|<ct>, banner_click|<ct>, banner_dismissed|<ct>.
        ====================================================================== */
 
-    // Set to true once ThisClose is live on the App Store. Until then everything stays
-    // hidden unless the page URL has ?appbanner=1 (to try it out before launch).
-    const APP_STORE_LIVE = false;
+    // ThisClose went live on the App Store on 2026-12-22. Set to false to hide the promotion
+    // again (?appbanner=1 still shows it, for testing).
+    const APP_STORE_LIVE = true;
     const APP_STORE_ID = '6839904409';
-    // TODO provider token from App Store Connect (App Analytics › Sources › Campaigns › Generate a link: the pt= value).
-    // Without it the links still work, but App Analytics can't attribute them to a campaign.
-    const APP_STORE_PROVIDER_TOKEN = '';
+    // The provider token from App Store Connect (App Analytics › Campaigns › Generate a Campaign
+    // Link: the pt= value). It's public (it's in every campaign link) and lets App Analytics
+    // attribute downloads to each placement's ct.
+    const APP_STORE_PROVIDER_TOKEN = '129863505';
 
     const APP_PROMO = {
         dismissedKey: 'thisclose.appPromo.dismissed.v1',
