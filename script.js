@@ -109,8 +109,11 @@
     /* ======================================================================
        Anonymous usage counts
        Daily totals of a fixed list of game events, kept in this browser and
-       sent once each UTC day is over. No identifiers, no personal data: the
-       same format the company analytics collector takes from every app.
+       sent once each UTC day is over. Today's counts so far also go out as a
+       "live" upload when the tab is left (at most every 30 minutes) and right
+       after a tap on an App Store link, so one-time visitors are counted too.
+       No identifiers, no personal data: the same format the company analytics
+       collector takes from every app.
        ====================================================================== */
 
     const COUNTS = {
@@ -118,12 +121,13 @@
         key: 'thisclose.counts.v1',
         firstOpenKey: 'thisclose.firstOpen',
         app: 'thisclose',
-        version: '1.0',
+        version: '1.1',
         // Only the real site counts (copies hosted elsewhere don't); local testing counts as dev.
         hosts: { 'mikeck1.github.io': 'prod', localhost: 'dev', '127.0.0.1': 'dev' },
         maxPerEvent: 100000,
         maxErrorsPerDay: 50,
         keepDays: 58, // the collector takes days up to 60 days late
+        liveEveryMs: 30 * 60000, // the collector's rule for live uploads: at most every 30 minutes
     };
 
     const usage = (() => {
@@ -163,18 +167,39 @@
             s.outbox = s.outbox.filter((e) => e.day >= oldest);
         }
 
+        // Today's counts so far become a live upload; later counts that day go in a new one, and
+        // the collector adds them up.
+        function freezeLive(s) {
+            const today = utcDay();
+            const counts = s.days[today];
+            delete s.days[today];
+            if (counts && Object.keys(counts).length) {
+                s.outbox.push({ day: today, counts, upload: uuid(), live: true });
+                s.lastLive = Date.now();
+            }
+        }
+
         let sending = false;
-        async function send({ includeToday = false } = {}) {
-            if (!env || sending) return;
+        // live: also send today so far. 'due' only if the last live upload was 30+ minutes ago,
+        // 'now' regardless (an App Store tap: rare, and the number this exists for).
+        let pendingLive = null; // a live send asked for while another was going out
+        async function send({ includeToday = false, live = false } = {}) {
+            if (!env) return;
+            if (sending) {
+                if (live && pendingLive !== 'now') pendingLive = live;
+                return;
+            }
             sending = true;
             try {
                 const s = load();
-                freeze(s, includeToday && env === 'dev'); // the collector takes today only from dev
+                freeze(s, includeToday && env === 'dev'); // the collector takes an unfinished today from dev, or as live
+                const lastLive = typeof s.lastLive === 'number' ? s.lastLive : 0;
+                if (live === 'now' || (live === 'due' && !(Date.now() - lastLive < COUNTS.liveEveryMs))) freezeLive(s);
                 store.set(COUNTS.key, s);
                 for (const entry of s.outbox) {
                     const body = JSON.stringify({
                         app: COUNTS.app, platform, env, day: entry.day, version: COUNTS.version,
-                        device, upload: entry.upload, counts: entry.counts,
+                        device, upload: entry.upload, counts: entry.counts, ...(entry.live ? { live: true } : {}),
                     });
                     // A simple text/plain POST needs no CORS preflight; a network error keeps it for next time.
                     await fetch(COUNTS.url, { method: 'POST', mode: 'no-cors', keepalive: true, body });
@@ -186,6 +211,11 @@
                 /* offline or blocked: the outbox stays and goes next time */
             } finally {
                 sending = false;
+                if (pendingLive) {
+                    const live = pendingLive;
+                    pendingLive = null;
+                    send({ live });
+                }
             }
         }
 
@@ -198,7 +228,7 @@
             }
             window.addEventListener('error', () => count('js_error', COUNTS.maxErrorsPerDay));
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') send();
+                if (document.visibilityState === 'hidden') send({ live: 'due' });
             });
             setTimeout(send, 3000);
             // Local testing: send today's counts right away from the console.
@@ -1569,7 +1599,10 @@
             // Left, middle and keyboard clicks on any App Store link.
             const onClick = (e) => {
                 const link = e.target.closest('a[data-ct]');
-                if (link && (e.type === 'click' || e.button === 1)) usage.count(`banner_click|${link.dataset.ct}`);
+                if (link && (e.type === 'click' || e.button === 1)) {
+                    usage.count(`banner_click|${link.dataset.ct}`);
+                    usage.send({ live: 'now' }); // they may be leaving for the App Store for good
+                }
             };
             document.addEventListener('click', onClick);
             document.addEventListener('auxclick', onClick);
