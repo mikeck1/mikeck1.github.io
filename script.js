@@ -1508,14 +1508,15 @@
 
         const ua = navigator.userAgent;
         const iOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        const android = /Android/i.test(ua);
         // Safari on iOS shows Apple's Smart App Banner (the apple-itunes-app meta tag), so it gets
         // no second banner. Other iOS browsers and in-app browsers (Instagram, TikTok…) don't.
         const iosSafari = iOS && /Safari\//.test(ua)
             && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Ddg\/|YaBrowser|Instagram|FBAN|FBAV|FB_IAB|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|LinkedInApp|Pinterest/.test(ua);
 
-        // The app is iPhone and iPad only, so only iPhone and iPad visitors see the promotion
-        // (not Android, Windows or Mac).
-        const on = forced || (APP_STORE_LIVE && iOS);
+        // The app is iPhone and iPad only, so Android visitors don't see it (they'll get their own
+        // banner once there's an Android app). Desktop visitors do, to send it to their phone.
+        const on = forced || (APP_STORE_LIVE && !android);
         const bannerOn = forced || (on && !iosSafari);
 
         const isDismissed = () => {
