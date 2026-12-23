@@ -370,9 +370,9 @@ button:disabled { cursor: not-allowed; }
 .board.is-ready { cursor: pointer; }
 
 /* Before a round: the bar is grayed out behind one clear call to action */
+/* Before a round, nothing but the Clue Giver's button: the bar stays hidden */
 .board.is-ready .ends,
-.board.is-ready .track { opacity: 0.35; filter: grayscale(1); visibility: visible; }
-.board.is-ready .ends { visibility: hidden; }
+.board.is-ready .track { visibility: hidden; }
 
 .board-start {
     position: absolute;
@@ -568,12 +568,31 @@ button:disabled { cursor: not-allowed; }
     opacity: 0;
     transition: transform 0.6s var(--ease-out), opacity 0.35s 0.2s;
 }
-/* The drumroll before the reveal: the cover rattles in its slot */
-.board.rattle .shutter { animation: rattle 0.12s linear infinite; }
+/* The drumroll before the reveal: the cover glows brighter and a light sweeps along it.
+   (Only a miss shakes, after the reveal.) */
+.board.drumroll .shutter {
+    animation: drum-glow 0.9s ease-in forwards;
+    overflow: hidden;
+}
 
-@keyframes rattle {
-    25% { transform: translateX(-2px); }
-    75% { transform: translateX(2px); }
+.board.drumroll .shutter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+    background-size: 35% 100%;
+    background-repeat: no-repeat;
+    animation: drum-sweep 0.45s linear infinite;
+}
+
+@keyframes drum-glow {
+    to { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.6), 0 0 28px 6px rgba(255, 209, 102, 0.45); }
+}
+
+@keyframes drum-sweep {
+    from { background-position: -40% 0; }
+    to { background-position: 140% 0; }
 }
 
 /* Soft glow around the spot: how far points reach */
@@ -848,31 +867,163 @@ button:disabled { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
     .shutter, .marker-knob, .marker-tag, .gap, .ticks span { transition: none !important; animation: none !important; }
-    .spot-pin, .spot-pin::after, .board.thunk, .board.rattle .shutter { animation: none !important; }
+    .spot-pin, .spot-pin::after, .board.thunk { animation: none !important; }
 }
 
-/* Points that float up on reveal */
+/* The result card under the bar: points (counting up), a word for how it went, and the distance */
+.result {
+    --rc: var(--sun);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 4px auto 0;
+    padding: 10px 18px 10px 14px;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--rc) 12%, var(--surface));
+    border: 1.5px solid color-mix(in srgb, var(--rc) 55%, transparent);
+    box-shadow: 0 0 24px -8px var(--rc);
+}
+
+.result[hidden] { display: none; }
+.result.in { animation: result-in 0.5s var(--ease-spring) both; }
+
+.result-pts {
+    min-width: 2.2ch;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--rc);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--rc) 70%, transparent);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.result-pts.land { animation: pts-land 0.4s var(--ease-spring); }
+
+.result-text { display: flex; flex-direction: column; line-height: 1.2; }
+.result-word { font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--text); }
+.result-dist { font-size: 14px; font-weight: 700; color: var(--text-dim); }
+
+@keyframes result-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.85); }
+}
+
+@keyframes pts-land {
+    40% { transform: scale(1.35); }
+}
+
+/* Bigger scores, bigger reactions */
+.board.tier-good .result-pts { font-size: 44px; }
+.board.tier-great .result-pts { font-size: 48px; }
+.board.tier-huge .result-pts { font-size: 54px; }
+.board.tier-bullseye .result-pts { font-size: 60px; }
+.board.tier-bullseye .result {
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(255, 93, 143, 0.22), rgba(124, 92, 255, 0.22));
+    animation: result-in 0.5s var(--ease-spring) both, bullseye-glow 1.2s ease-in-out 0.5s infinite alternate;
+}
+
+@keyframes bullseye-glow {
+    to { box-shadow: 0 0 40px 4px rgba(255, 209, 102, 0.55); }
+}
+
+.board.celebrate-small { animation: hop 0.4s var(--ease-out); }
+.board.celebrate-good { animation: hop 0.5s var(--ease-spring); }
+.board.celebrate-great { animation: hop-big 0.7s var(--ease-spring); }
+.board.celebrate-huge { animation: hop-big 0.8s var(--ease-spring), rim-flash 1s ease-out; }
+.board.celebrate-bullseye { animation: slam 0.9s var(--ease-spring), rim-rainbow 2.4s linear; }
+
+.board.tier-great .spot-pin,
+.board.tier-huge .spot-pin { box-shadow: 0 0 22px 6px var(--glow-pink), 0 0 60px 10px rgba(255, 93, 143, 0.4); }
+.board.tier-bullseye .spot-pin { animation: peg-up 0.75s var(--ease-spring) both, peg-party 0.5s ease-in-out 0.8s 4 alternate; }
+
+@keyframes hop {
+    40% { transform: translateY(-6px); }
+}
+
+@keyframes hop-big {
+    30% { transform: translateY(-12px) scale(1.02); }
+    60% { transform: translateY(2px); }
+}
+
+@keyframes slam {
+    0% { transform: scale(1); }
+    20% { transform: scale(1.06) rotate(-1deg); }
+    40% { transform: scale(0.97) rotate(1deg); }
+    60% { transform: scale(1.03); }
+    100% { transform: none; }
+}
+
+@keyframes rim-flash {
+    0% { box-shadow: 0 0 0 3px #3ee6b0, 0 0 60px 10px rgba(62, 230, 176, 0.6); }
+}
+
+@keyframes rim-rainbow {
+    0% { box-shadow: 0 0 0 3px #ffd166, 0 0 70px 14px rgba(255, 209, 102, 0.7); }
+    33% { box-shadow: 0 0 0 3px #ff5d8f, 0 0 70px 14px rgba(255, 93, 143, 0.6); }
+    66% { box-shadow: 0 0 0 3px #7c5cff, 0 0 70px 14px rgba(124, 92, 255, 0.6); }
+}
+
+@keyframes peg-party {
+    to { filter: hue-rotate(90deg) brightness(1.3); }
+}
+
+/* "BULLSEYE!" stamped across the board on a 10 */
 .float-points {
     position: absolute;
     left: 50%;
-    top: 18%;
-    transform: translate(-50%, 0);
+    top: 34%;
+    transform: translate(-50%, -50%);
+    padding: 6px 22px;
+    border: 4px solid var(--sun);
+    border-radius: 14px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 64px;
+    font-size: clamp(40px, 11vw, 68px);
     line-height: 1;
-    text-shadow: 0 0 18px currentColor, 0 6px 24px rgba(5, 3, 20, 0.6);
+    letter-spacing: 2px;
+    color: var(--sun);
+    text-shadow: 0 0 22px rgba(255, 209, 102, 0.8);
+    box-shadow: 0 0 30px rgba(255, 209, 102, 0.5), inset 0 0 20px rgba(255, 209, 102, 0.3);
+    background: rgba(12, 9, 34, 0.75);
+    white-space: nowrap;
     pointer-events: none;
+    opacity: 0;
+    z-index: 5;
+}
+
+.float-points.stamp { animation: stamp 2.2s var(--ease-out) forwards; }
+
+@keyframes stamp {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(3) rotate(-14deg); }
+    14% { opacity: 1; transform: translate(-50%, -50%) scale(0.92) rotate(-8deg); }
+    22% { transform: translate(-50%, -50%) scale(1.05) rotate(-8deg); }
+    30%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+    100% { opacity: 0; transform: translate(-50%, -70%) scale(1.1) rotate(-8deg); }
+}
+
+/* A white flash over the whole screen on a 10 */
+.flash {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85), rgba(255, 209, 102, 0.35) 40%, transparent 75%);
     opacity: 0;
 }
 
-.float-points.go { animation: float-up 1.6s var(--ease-out) forwards; }
+.flash.go { animation: flash 0.7s ease-out; }
 
-@keyframes float-up {
-    0% { opacity: 0; transform: translate(-50%, 20px) scale(0.5); }
-    20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
-    60% { opacity: 1; transform: translate(-50%, -20px) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -60px) scale(0.95); }
+@keyframes flash {
+    10% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board[class*="celebrate-"], .result, .result-pts, .float-points.stamp, .flash.go, .board.drumroll .shutter, .board.drumroll .shutter::before { animation: none !important; }
+    .float-points.stamp { opacity: 1; }
 }
 
 /* ==========================================================================

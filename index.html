@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=10" />
+    <link rel="stylesheet" href="style.css?v=12" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ0TQPSV7S"></script>
@@ -132,7 +132,14 @@
                     <button class="btn btn-primary btn-lg board-cta" id="boardStartBtn" type="button">
                         <svg class="i"><use href="#i-eye"/></svg> Clue Giver: show me the spot
                     </button>
-                    <p class="board-start-note">Only the Clue Giver looks. Everyone else, eyes off the screen!</p>
+                </div>
+
+                <div class="result" id="result" hidden>
+                    <span class="result-pts" id="resultPts"></span>
+                    <span class="result-text">
+                        <b class="result-word" id="resultWord"></b>
+                        <span class="result-dist" id="resultDist"></span>
+                    </span>
                 </div>
 
                 <div class="float-points" id="floatPoints" aria-hidden="true"></div>
@@ -203,13 +210,13 @@
                 <div class="scoring">
                     <div class="scoring-title">Closer = more points</div>
                     <div class="scoring-row">
-                        <div><strong>10</strong><span>spot on</span></div>
-                        <div><strong>8</strong><span>4 away</span></div>
-                        <div><strong>5</strong><span>10 away</span></div>
-                        <div><strong>1</strong><span>18 away</span></div>
-                        <div><strong>0</strong><span>20+ away</span></div>
+                        <div><strong>10</strong><span>0–2 away</span></div>
+                        <div><strong>8</strong><span>5 away</span></div>
+                        <div><strong>5</strong><span>13 away</span></div>
+                        <div><strong>1</strong><span>23 away</span></div>
+                        <div><strong>0</strong><span>25+ away</span></div>
                     </div>
-                    <p class="muted small">The bar runs from 0 to 100. Every 2 steps away from the spot costs 1 point.</p>
+                    <p class="muted small">The bar runs from 0 to 100. Land within 2 steps of the spot for 10 points; every 2½ steps further costs 1 point.</p>
                 </div>
                 <p class="muted small">Tip: open <strong>Deck</strong> to write your own cards, or import a deck a friend shared with you.</p>
             </div>
@@ -317,8 +324,9 @@
 
     <div class="toast-region" id="toasts" aria-live="polite"></div>
 
+    <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=10"></script>
+    <script src="script.js?v=12"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

@@ -28,10 +28,10 @@
     const MAX_CARD_LEN = 60;
     const MIDDLE = 50;
 
-    // Scoring: 10 points for spot on, minus 1 point for every 2 steps away.
+    // Scoring: 10 points within 2 steps of the spot, then 1 point less for every 2½ steps.
     const MAX_POINTS = 10;
-    const STEPS_PER_POINT = 2;
-    const REACH = MAX_POINTS * STEPS_PER_POINT; // 20 or more steps away scores 0
+    const STEPS_PER_POINT = 2.5;
+    const REACH = MAX_POINTS * STEPS_PER_POINT; // 25 or more steps away scores 0
 
     // Words that describe a position on the bar, by distance from the middle.
     const QUALIFIERS = [
@@ -434,19 +434,36 @@
         return Math.max(0, MAX_POINTS - Math.floor(Math.abs(guess - target) / STEPS_PER_POINT));
     }
 
+    /** How big a deal a score is, from a miss to a bullseye. */
+    function scoreTier(pts) {
+        if (pts === MAX_POINTS) return 'bullseye';
+        if (pts >= 8) return 'huge';
+        if (pts >= 5) return 'great';
+        if (pts >= 3) return 'good';
+        if (pts >= 1) return 'small';
+        return 'miss';
+    }
+
     function scoreText(pts) {
-        if (pts === MAX_POINTS) return 'Nailed it!';
-        if (pts >= 8) return 'THIS close!';
-        if (pts >= 5) return 'So close!';
-        if (pts >= 1) return 'In the neighborhood';
-        return 'Way off!';
+        return {
+            bullseye: 'BULLSEYE!',
+            huge: 'THIS close!',
+            great: 'So close!',
+            good: 'Nice one!',
+            small: 'Just made it',
+            miss: 'Way off!',
+        }[scoreTier(pts)];
     }
 
     function scoreColor(pts) {
-        if (pts >= 8) return '#06a77d';
-        if (pts >= 5) return '#e09100';
-        if (pts >= 1) return '#118ab2';
-        return '#8c8fa6';
+        return {
+            bullseye: '#ffd166',
+            huge: '#3ee6b0',
+            great: '#4cc9f0',
+            good: '#a78bfa',
+            small: '#c9c3ee',
+            miss: '#9a93cc',
+        }[scoreTier(pts)];
     }
 
     // Describe a position in words, e.g. { word: 'Pretty', side: 1 } for 78.
@@ -510,8 +527,13 @@
     const gapEl = $('#gap');
     const markerTag = $('#markerTag');
     const markerEl = $('#marker');
+    const resultEl = $('#result');
+    const resultPts = $('#resultPts');
+    const resultWord = $('#resultWord');
+    const resultDist = $('#resultDist');
     const ticksEl = $('#ticks');
     const floatPoints = $('#floatPoints');
+    const flashEl = $('#flash');
     const actionsEl = $('#actions');
     const deckBadge = $('#deckBadge');
     const toastRegion = $('#toasts');
@@ -631,7 +653,20 @@
         gapEl.style.left = `${Math.min(state.guess, state.target)}%`;
         // The tape unrolls from the team's puck toward the spot.
         gapEl.style.transformOrigin = state.guess <= state.target ? 'left center' : 'right center';
-        board.classList.toggle('rattle', phase === 'reveal' && suspense);
+        board.classList.toggle('drumroll', phase === 'reveal' && suspense);
+        for (const t of ['miss', 'small', 'good', 'great', 'huge', 'bullseye']) {
+            board.classList.toggle(`tier-${t}`, revealed && scoreTier(state.lastScore || 0) === t);
+        }
+        resultEl.hidden = !revealed;
+        if (revealed) {
+            const pts = state.lastScore || 0;
+            resultEl.style.setProperty('--rc', scoreColor(pts));
+            resultWord.textContent = scoreText(pts);
+            resultDist.textContent = dist === 0 ? 'Right on the spot' : `${plural(dist, 'step')} away`;
+            if (!resultEl.dataset.counted) resultPts.textContent = pts ? `+${pts}` : '0';
+        } else {
+            delete resultEl.dataset.counted;
+        }
         gapEl.style.width = `${dist}%`;
 
         track.tabIndex = phase === 'guess' ? 0 : -1;
@@ -704,7 +739,7 @@
             return;
         }
         state.card = card;
-        state.target = Math.floor(Math.random() * 101);
+        state.target = newTarget(null);
         state.guess = MIDDLE;
         state.lastScore = null;
         state.phase = 'clue';
@@ -721,9 +756,21 @@
         const card = drawCard(state.card);
         if (!card) return;
         state.card = card;
+        state.target = newTarget(state.target);
         usage.count('card_new');
         render();
         restartAnimation(endsEl, 'swap');
+        restartAnimation(spotEl, 'pop');
+    }
+
+    /** A random spot for a round, at least 15 steps from the last one so a new card clearly
+     *  gets a new spot too. */
+    function newTarget(previous) {
+        for (let i = 0; i < 20; i++) {
+            const t = Math.floor(Math.random() * 101);
+            if (previous == null || Math.abs(t - previous) >= 15) return t;
+        }
+        return Math.floor(Math.random() * 101);
     }
 
     function hideAndPass() {
@@ -782,32 +829,82 @@
         render();
     }
 
+    /** Counts the result card's points up from 0, ticking like a scoreboard. */
+    function countUp(pts) {
+        resultEl.dataset.counted = '1';
+        if (!pts || reducedMotion()) {
+            resultPts.textContent = pts ? `+${pts}` : '0';
+            return;
+        }
+        const start = performance.now();
+        const ms = 280 + pts * 70;
+        const step = (now) => {
+            const k = Math.min(1, (now - start) / ms);
+            const eased = 1 - Math.pow(1 - k, 3);
+            resultPts.textContent = `+${Math.max(1, Math.round(eased * pts))}`;
+            if (k < 1) requestAnimationFrame(step);
+            else restartAnimation(resultPts, 'land');
+        };
+        requestAnimationFrame(step);
+    }
+
+    /** The bigger the score, the bigger the celebration: a 10 is a super big deal. */
     function showPoints(pts) {
-        floatPoints.textContent = pts ? `+${pts}` : '0';
-        floatPoints.style.color = scoreColor(pts);
-        restartAnimation(floatPoints, 'go');
+        const tier = scoreTier(pts);
+        // Only one board reaction at a time (the lock-in clack has finished by now).
+        board.classList.remove('thunk', 'shake', ...['small', 'good', 'great', 'huge', 'bullseye'].map((t) => `celebrate-${t}`));
+        restartAnimation(resultEl, 'in');
+        countUp(pts);
 
         const chip = scoreboardEl.querySelector('.team-chip.is-current');
         if (chip && pts) restartAnimation(chip, 'bump');
 
-        if (pts === 0) {
+        if (tier === 'miss') {
             restartAnimation(board, 'shake');
             return;
         }
-        if (typeof window.confetti !== 'function' || pts < 8) return;
+        restartAnimation(board, `celebrate-${tier}`);
+        const buzz = { small: 15, good: [20, 40, 20], great: [25, 40, 25, 40, 25], huge: [30, 40, 30, 40, 60], bullseye: [40, 50, 40, 50, 40, 50, 160] }[tier];
+        if (navigator.vibrate && !reducedMotion()) navigator.vibrate(buzz);
+        if (tier === 'bullseye') {
+            floatPoints.textContent = 'BULLSEYE!';
+            restartAnimation(floatPoints, 'stamp');
+            restartAnimation(flashEl, 'go');
+        }
 
+        if (typeof window.confetti !== 'function' || reducedMotion() || tier === 'small') return;
         const rect = rail.getBoundingClientRect();
         const x = (rect.left + (rect.width * state.target) / 100) / innerWidth;
         const origin = { x, y: (rect.top + rect.height / 2) / innerHeight };
+        const burst = (o) => window.confetti({ origin, colors: CONFETTI_COLORS, disableForReducedMotion: true, ...o });
 
-        if (pts === MAX_POINTS) {
-            window.confetti({ particleCount: 140, spread: 100, startVelocity: 42, origin, colors: CONFETTI_COLORS, scalar: 1.1 });
+        if (tier === 'good') {
+            burst({ particleCount: 35, spread: 55, startVelocity: 24, scalar: 0.8 });
+        } else if (tier === 'great') {
+            burst({ particleCount: 80, spread: 75, startVelocity: 34, scalar: 0.95 });
+        } else if (tier === 'huge') {
+            burst({ particleCount: 120, spread: 95, startVelocity: 42, scalar: 1.05 });
             setTimeout(() => {
-                window.confetti({ particleCount: 70, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors: CONFETTI_COLORS });
-                window.confetti({ particleCount: 70, angle: 120, spread: 70, origin: { x: 1, y: 0.7 }, colors: CONFETTI_COLORS });
-            }, 220);
+                window.confetti({ particleCount: 60, angle: 60, spread: 65, origin: { x: 0, y: 0.75 }, colors: CONFETTI_COLORS });
+                window.confetti({ particleCount: 60, angle: 120, spread: 65, origin: { x: 1, y: 0.75 }, colors: CONFETTI_COLORS });
+            }, 200);
         } else {
-            window.confetti({ particleCount: 50, spread: 65, startVelocity: 30, origin, colors: CONFETTI_COLORS, scalar: 0.9 });
+            // Bullseye: a blast from the spot, cannons from both sides, then fireworks.
+            burst({ particleCount: 200, spread: 120, startVelocity: 55, scalar: 1.2, shapes: ['star', 'circle'] });
+            setTimeout(() => {
+                window.confetti({ particleCount: 110, angle: 60, spread: 70, startVelocity: 60, origin: { x: 0, y: 0.8 }, colors: CONFETTI_COLORS });
+                window.confetti({ particleCount: 110, angle: 120, spread: 70, startVelocity: 60, origin: { x: 1, y: 0.8 }, colors: CONFETTI_COLORS });
+            }, 180);
+            const end = performance.now() + 2200;
+            const firework = () => {
+                window.confetti({
+                    particleCount: 45, spread: 360, startVelocity: 26, ticks: 70, gravity: 0.7, scalar: 0.9,
+                    shapes: ['star'], colors: CONFETTI_COLORS,
+                    origin: { x: 0.15 + Math.random() * 0.7, y: 0.1 + Math.random() * 0.35 },
+                });
+                if (performance.now() < end) setTimeout(firework, 260 + Math.random() * 200);
+            };
+            setTimeout(firework, 450);
         }
     }
 
