@@ -3,25 +3,32 @@
    ========================================================================== */
 
 :root {
-    --bg: #fbf7f0;
-    --bg-deep: #f4ecdf;
-    --surface: #ffffff;
-    --surface-2: #f6f1e8;
-    --surface-hover: #efe7da;
-    --field: #f6f1e8;
-    --border: #e8dfd0;
-    --border-strong: #d8cab3;
+    /* Night mode: deep purple with neon pink, violet and sky. */
+    --bg: #120e2e;
+    --bg-deep: #0c0922;
+    --surface: #1d1848;
+    --surface-2: #252058;
+    --surface-hover: #2a245f;
+    --field: #161236;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
 
-    --text: #1f2340;
-    --text-dim: #5b5f7a;
-    --text-faint: #8c8fa6;
-    --ink: #1f2340;
+    --text: #f5f2ff;
+    --text-dim: #b9b2df;
+    --text-faint: #9a93cc;
+    /* Dark chips (the marker's readout, toasts) */
+    --ink: #0b0820;
 
-    --brand: #ff5a3c;
-    --brand-deep: #e8432a;
-    --brand-grad: linear-gradient(135deg, #ff7a3d 0%, #ff5a3c 50%, #ff3f62 100%);
-    --sun: #ffc23d;
-    --danger: #e5484d;
+    --brand: #ff5d8f;
+    /* Brand pink for small text on the dark surfaces */
+    --brand-deep: #ff8fb1;
+    --brand-grad: linear-gradient(135deg, #ff5d8f 0%, #a855f7 55%, #7c5cff 100%);
+    --violet: #7c5cff;
+    --sky: #4cc9f0;
+    --sun: #ffd166;
+    --danger: #ff6b81;
+    --glow-pink: rgba(255, 93, 143, 0.55);
+    --glow-violet: rgba(124, 92, 255, 0.55);
 
     --radius-sm: 10px;
     --radius: 16px;
@@ -30,15 +37,15 @@
     --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    --shadow-sm: 0 1px 2px rgba(31, 35, 64, 0.06), 0 2px 6px rgba(31, 35, 64, 0.05);
-    --shadow-md: 0 2px 4px rgba(31, 35, 64, 0.04), 0 12px 32px -12px rgba(31, 35, 64, 0.18);
-    --shadow-lg: 0 24px 60px -16px rgba(31, 35, 64, 0.35);
+    --shadow-sm: 0 1px 2px rgba(5, 3, 20, 0.35), 0 2px 6px rgba(5, 3, 20, 0.25);
+    --shadow-md: 0 2px 4px rgba(5, 3, 20, 0.3), 0 16px 40px -14px rgba(5, 3, 20, 0.75);
+    --shadow-lg: 0 24px 60px -12px rgba(5, 3, 20, 0.8);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    --team: #ef476f;
+    --team: #ff5d8f;
 
-    color-scheme: light;
+    color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -62,7 +69,7 @@ body {
     overscroll-behavior-y: contain;
 }
 
-/* Soft warm glows */
+/* Ambient neon glows */
 body::before {
     content: "";
     position: fixed;
@@ -70,15 +77,16 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(55vmax 40vmax at 0% -10%, rgba(255, 194, 61, 0.22), transparent 60%),
-        radial-gradient(55vmax 40vmax at 100% 0%, rgba(255, 90, 60, 0.12), transparent 60%),
+        radial-gradient(60vmax 50vmax at 10% -10%, rgba(255, 93, 143, 0.18), transparent 60%),
+        radial-gradient(60vmax 50vmax at 110% 10%, rgba(124, 92, 255, 0.22), transparent 60%),
+        radial-gradient(70vmax 50vmax at 50% 120%, rgba(76, 201, 240, 0.12), transparent 60%),
         linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
 }
 
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid rgba(255, 90, 60, 0.45); outline-offset: 2px; }
+:focus-visible { outline: 3px solid rgba(255, 93, 143, 0.45); outline-offset: 2px; }
 
 .i {
     width: 20px;
@@ -133,7 +141,7 @@ button:disabled { cursor: not-allowed; }
     height: 38px;
     border-radius: 12px;
     background: var(--brand-grad);
-    box-shadow: 0 6px 16px -6px rgba(255, 90, 60, 0.7);
+    box-shadow: 0 6px 16px -6px rgba(255, 93, 143, 0.7);
 }
 
 .brand-mark .i { width: 24px; height: 24px; stroke-width: 2.8; color: #fff; }
@@ -283,7 +291,7 @@ button:disabled { cursor: not-allowed; }
     padding: 4px 12px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--team) 12%, transparent);
-    color: color-mix(in srgb, var(--team) 80%, var(--ink));
+    color: color-mix(in srgb, var(--team) 70%, var(--text));
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 1.2px;
@@ -345,9 +353,16 @@ button:disabled { cursor: not-allowed; }
     margin-top: 10px;
     padding: 22px 20px 26px;
     border-radius: 28px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    /* A game board: a lit top edge, a faint neon rim, and depth below */
+    background:
+        radial-gradient(120% 80% at 50% 0%, rgba(124, 92, 255, 0.16), transparent 60%),
+        linear-gradient(180deg, #221c55 0%, #1a1545 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 1px rgba(124, 92, 255, 0.18),
+        0 0 40px -12px rgba(124, 92, 255, 0.45),
+        var(--shadow-md);
     user-select: none;
     -webkit-user-select: none;
 }
@@ -441,64 +456,141 @@ button:disabled { cursor: not-allowed; }
     from { opacity: 0; transform: translateY(6px); }
 }
 
-/* The bar. --t is the spot and --g is the guess, both 0–100. */
+/* The bar, built like a physical game piece: a slot cut into the board, a sliding cover
+   over it, a peg that pops up for the secret spot, and a puck the team slides.
+   --t is the spot and --g is the guess, both 0–100. --tilt leans the puck while it moves. */
 .track {
     position: relative;
-    padding: 56px 0 50px;
+    padding: 58px 0 52px;
     touch-action: none;
     outline: none;
 }
 
-.track:focus-visible .rail-bg { box-shadow: inset 0 2px 4px rgba(31, 35, 64, 0.08), 0 0 0 3px rgba(255, 90, 60, 0.4); }
+.track:focus-visible .rail-bg { box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--glow-pink); }
 
 .rail {
     --t: 50;
     --g: 50;
     --reach: 20;
+    --tilt: 0;
     position: relative;
-    height: 28px;
+    height: 30px;
     margin: 0 16px;
 }
 
+/* The slot: recessed, with a neon line glowing along its floor */
 .rail-bg {
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: var(--surface-2);
-    box-shadow: inset 0 2px 4px rgba(31, 35, 64, 0.08);
+    background:
+        linear-gradient(90deg, rgba(255, 93, 143, 0.0), rgba(255, 93, 143, 0.0)),
+        linear-gradient(180deg, #0a0720 0%, #151036 100%);
+    box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.65),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.07);
     overflow: hidden;
 }
 
+.rail-bg::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--sky), var(--violet) 50%, var(--brand));
+    box-shadow: 0 0 10px 1px var(--glow-violet);
+    opacity: 0.55;
+}
+
+/* Notches along the bar (on the cover when it's closed); they light up as the puck passes */
+.ticks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 
 .ticks span {
     position: absolute;
     top: 50%;
     width: 2px;
-    height: 8px;
-    margin: -4px 0 0 -1px;
+    height: 9px;
+    margin: -4.5px 0 0 -1px;
     border-radius: 1px;
-    background: rgba(31, 35, 64, 0.16);
+    background: rgba(255, 255, 255, 0.22);
+    transition: background 0.5s, box-shadow 0.5s, height 0.5s, margin 0.5s;
 }
 
 .ticks span:first-child { margin-left: 6px; }
 .ticks span:last-child { margin-left: -8px; }
-.ticks span.mid { height: 14px; margin-top: -7px; background: rgba(31, 35, 64, 0.26); }
+.ticks span.mid { height: 15px; margin-top: -7.5px; background: rgba(255, 255, 255, 0.34); }
+.ticks span.lit {
+    background: #fff;
+    box-shadow: 0 0 8px 2px var(--glow-pink);
+    transition: none;
+}
 
-/* Soft glow around the spot: shows how far points reach */
+/* The sliding cover over the slot. Closed, the secret spot can't be seen; it slides away to
+   the left when the Clue Giver looks and on the reveal. */
+.shutter {
+    position: absolute;
+    inset: -3px -4px;
+    border-radius: 999px;
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px),
+        linear-gradient(180deg, #3a3280 0%, #29226a 55%, #221c5a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform-origin: left center;
+    transition: transform 0.55s var(--ease-spring), opacity 0.3s 0.25s;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* The cover's grip, a little ridge at its right end */
+.shutter::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 14px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 4px);
+    opacity: 0.6;
+}
+
+.board[data-phase="ready"] .shutter,
+.board[data-phase="guess"] .shutter { transform: none; }
+.board.show-spot .shutter {
+    transform: translateX(-104%) scaleX(0.12);
+    opacity: 0;
+    transition: transform 0.6s var(--ease-out), opacity 0.35s 0.2s;
+}
+/* The drumroll before the reveal: the cover rattles in its slot */
+.board.rattle .shutter { animation: rattle 0.12s linear infinite; }
+
+@keyframes rattle {
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+}
+
+/* Soft glow around the spot: how far points reach */
 .spot-glow {
     position: absolute;
     top: 0;
     bottom: 0;
     left: calc((var(--t) - var(--reach)) * 1%);
     width: calc(var(--reach) * 2%);
-    background: radial-gradient(closest-side, rgba(255, 90, 60, 0.5), rgba(255, 90, 60, 0.18) 60%, rgba(255, 90, 60, 0));
+    background: radial-gradient(closest-side, rgba(255, 93, 143, 0.55), rgba(255, 93, 143, 0.2) 60%, rgba(255, 93, 143, 0));
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity 0.5s 0.2s;
 }
 
 .board.show-spot .spot-glow { opacity: 1; }
 
-/* The spot */
+/* The spot: a neon peg that pops up out of the slot */
 .spot {
     position: absolute;
     top: 50%;
@@ -509,29 +601,45 @@ button:disabled { cursor: not-allowed; }
 }
 
 .board.show-spot .spot { visibility: visible; }
-.board.show-gap .spot { z-index: 2; } /* keep the spot visible over the marker on reveal */
+.board.show-gap .spot { z-index: 2; }
 
 .spot-pin {
     position: absolute;
-    left: -5px;
-    top: -24px;
-    width: 10px;
-    height: 48px;
-    border-radius: 5px;
-    background: var(--brand);
-    border: 2.5px solid #fff;
-    box-shadow: 0 4px 12px -2px rgba(255, 90, 60, 0.6);
+    left: -6px;
+    top: -27px;
+    width: 12px;
+    height: 54px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ffd0de 0%, var(--brand) 35%, #e0367a 100%);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 14px 2px var(--glow-pink), 0 0 36px 4px rgba(255, 93, 143, 0.35);
+    transform-origin: 50% 100%;
+}
+
+/* A ring of light where the peg comes up */
+.spot-pin::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    border: 2px solid var(--brand);
+    opacity: 0;
 }
 
 .spot-tag {
     position: absolute;
-    top: 32px;
+    top: 34px;
     left: 0;
     transform: translateX(calc(var(--t) * -1%));
     padding: 5px 11px;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--brand) 12%, var(--surface));
-    border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
+    box-shadow: 0 0 16px -4px var(--glow-pink);
     color: var(--brand-deep);
     font-size: 13px;
     font-weight: 700;
@@ -542,40 +650,59 @@ button:disabled { cursor: not-allowed; }
 }
 
 .spot-tag b { font-weight: 800; }
-.spot-tag b.q { color: var(--ink); }
+.spot-tag b.q { color: var(--text); }
 .spot-tag span { color: var(--text); }
 
-.spot.pop .spot-pin { animation: spot-pop 0.5s var(--ease-spring); }
-.spot.drop .spot-pin { animation: spot-drop 0.6s var(--ease-spring); }
-.spot.drop .spot-tag, .spot.pop .spot-tag { animation: fade-up 0.4s 0.15s var(--ease-out) both; }
+.spot.pop .spot-pin { animation: peg-up 0.7s var(--ease-spring) 0.12s both; }
+.spot.drop .spot-pin { animation: peg-up 0.75s var(--ease-spring) both; }
+.spot.pop .spot-pin::after,
+.spot.drop .spot-pin::after { animation: peg-ring 0.8s var(--ease-out) 0.15s; }
+.spot.drop .spot-tag, .spot.pop .spot-tag { animation: fade-up 0.4s 0.35s var(--ease-out) both; }
 
-@keyframes spot-pop {
-    from { transform: scaleY(0.2); opacity: 0; }
+/* Rises out of the slot, overshoots, and settles with a little wobble */
+@keyframes peg-up {
+    0% { transform: translateY(30px) scaleY(0.1); opacity: 0; }
+    45% { transform: translateY(-6px) scaleY(1.12); opacity: 1; }
+    65% { transform: translateY(2px) scaleY(0.94); }
+    80% { transform: translateY(-1px) scaleY(1.03) rotate(1.5deg); }
+    100% { transform: none; }
 }
 
-@keyframes spot-drop {
-    from { transform: translateY(-70px); opacity: 0; }
+@keyframes peg-ring {
+    0% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(6); }
 }
 
 @keyframes fade-up {
     from { opacity: 0; translate: 0 6px; }
 }
 
-/* Dashed line between the guess and the spot on reveal */
+/* On the reveal, a neon measuring tape stretches from the guess to the spot */
 .gap {
     position: absolute;
     top: 50%;
-    height: 0;
-    border-top: 3px dashed rgba(31, 35, 64, 0.45);
-    margin-top: -1.5px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, var(--sun) 0 8px, transparent 8px 14px);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
     opacity: 0;
-    transition: opacity 0.3s 0.25s;
+    transform: scaleX(0);
     pointer-events: none;
 }
 
-.board.show-gap .gap { opacity: 1; }
+.board.show-gap .gap {
+    opacity: 1;
+    transform: none;
+    transition: transform 0.7s var(--ease-out) 0.55s, opacity 0.2s 0.55s;
+    animation: tape-march 0.6s linear infinite;
+}
 
-/* The team's marker */
+@keyframes tape-march {
+    to { background-position: 14px 0; }
+}
+
+/* The team's puck */
 .marker {
     position: absolute;
     top: 50%;
@@ -584,43 +711,110 @@ button:disabled { cursor: not-allowed; }
     height: 0;
     visibility: hidden;
     opacity: 0;
-    transition: left 0.18s var(--ease-out), opacity 0.25s;
+    transition: left 0.22s var(--ease-out), opacity 0.25s;
+    z-index: 3;
 }
 
 .board.show-marker .marker { visibility: visible; opacity: 1; }
 .board.dragging .marker { transition: opacity 0.25s; }
 
+/* The puck's shadow on the board: it spreads and fades as the puck lifts */
+.marker::after {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 8px;
+    width: 36px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+    transition: transform 0.2s var(--ease-out), opacity 0.2s;
+    z-index: -1;
+}
+
+.board.dragging .marker::after { transform: translateY(8px) scale(1.35); opacity: 0.55; }
+
 .marker-knob {
     position: absolute;
-    left: -19px;
-    top: -19px;
-    width: 38px;
-    height: 38px;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: var(--team);
-    border: 5px solid #fff;
-    box-shadow: 0 0 0 1px rgba(31, 35, 64, 0.08), 0 6px 16px -4px color-mix(in srgb, var(--team) 70%, transparent);
-    transition: transform 0.15s var(--ease-out);
+    background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 42%),
+        radial-gradient(circle at 50% 55%, var(--team), color-mix(in srgb, var(--team) 60%, #000) 100%);
+    border: 3px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.3),
+        0 0 18px 2px color-mix(in srgb, var(--team) 65%, transparent),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+    transform: rotate(calc(var(--tilt) * 1deg));
+    transition: transform 0.25s var(--ease-spring);
+}
+
+/* A groove across the top of the puck, so its lean is visible */
+.marker-knob::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 5px;
+    bottom: 5px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.6);
 }
 
 .board.can-drag .track { cursor: grab; }
 .board.dragging .track { cursor: grabbing; }
 .board.can-drag .marker-knob { animation: knob-hint 1.8s ease-in-out 3; }
-.board.dragging .marker-knob { transform: scale(1.12); animation: none; }
+.board.dragging .marker-knob {
+    transform: translateY(-7px) scale(1.14) rotate(calc(var(--tilt) * 1deg));
+    transition: transform 0.08s linear;
+    animation: none;
+}
+.marker.drop .marker-knob { animation: puck-drop 0.42s var(--ease-out); }
+.board.thunk .marker-knob { animation: puck-lock 0.5s var(--ease-out); }
 
 @keyframes knob-hint {
-    50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--team) 18%, transparent), 0 6px 16px -4px color-mix(in srgb, var(--team) 70%, transparent); }
+    50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--team) 22%, transparent), 0 0 22px 4px color-mix(in srgb, var(--team) 70%, transparent); }
 }
 
-/* Live words for where the marker sits ("Pretty Hot") */
+/* Set back down: squash, then settle */
+@keyframes puck-drop {
+    0% { transform: translateY(-7px) scale(1.14); }
+    45% { transform: translateY(1px) scale(1.18, 0.86); }
+    70% { transform: translateY(-1px) scale(0.97, 1.04); }
+    100% { transform: none; }
+}
+
+/* Locked in: pressed into the slot with a clack */
+@keyframes puck-lock {
+    0% { transform: none; }
+    30% { transform: scale(0.82); box-shadow: 0 0 0 12px color-mix(in srgb, var(--team) 35%, transparent), 0 0 30px 6px color-mix(in srgb, var(--team) 80%, transparent); }
+    60% { transform: scale(1.06); }
+    100% { transform: none; }
+}
+
+.board.thunk { animation: board-thunk 0.35s var(--ease-out); }
+
+@keyframes board-thunk {
+    30% { transform: translateY(3px); }
+}
+
+/* Live words for where the puck sits ("Pretty Hot"). It hangs from the puck like a sign
+   and swings a little as the puck moves. */
 .marker-tag {
     position: absolute;
-    bottom: 30px;
+    bottom: 32px;
     left: 0;
-    transform: translateX(calc(var(--g) * -1%));
+    transform: translateX(calc(var(--g) * -1%)) rotate(calc(var(--tilt) * -0.5deg));
+    transform-origin: 50% 100%;
     padding: 7px 12px;
     border-radius: 12px;
     background: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #fff;
     font-size: 14px;
     font-weight: 700;
@@ -628,8 +822,11 @@ button:disabled { cursor: not-allowed; }
     max-width: min(280px, 72vw);
     text-overflow: ellipsis;
     overflow: hidden;
-    box-shadow: 0 8px 18px -8px rgba(31, 35, 64, 0.6);
+    box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.8), 0 0 16px -6px color-mix(in srgb, var(--team) 80%, transparent);
+    transition: transform 0.3s var(--ease-spring);
 }
+
+.board.dragging .marker-tag { transition: transform 0.08s linear; }
 
 .marker-tag b { font-family: var(--font-display); font-weight: 600; color: var(--sun); font-size: 15px; }
 
@@ -638,7 +835,7 @@ button:disabled { cursor: not-allowed; }
     content: "";
     position: absolute;
     left: -7px;
-    bottom: 24px;
+    bottom: 26px;
     border: 7px solid transparent;
     border-top-color: var(--ink);
     border-bottom: 0;
@@ -646,7 +843,13 @@ button:disabled { cursor: not-allowed; }
 
 .no-anim .marker,
 .no-anim .spot-glow,
-.no-anim .gap { transition: none !important; }
+.no-anim .gap,
+.no-anim .shutter { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .shutter, .marker-knob, .marker-tag, .gap, .ticks span { transition: none !important; animation: none !important; }
+    .spot-pin, .spot-pin::after, .board.thunk, .board.rattle .shutter { animation: none !important; }
+}
 
 /* Points that float up on reveal */
 .float-points {
@@ -658,7 +861,7 @@ button:disabled { cursor: not-allowed; }
     font-weight: 700;
     font-size: 64px;
     line-height: 1;
-    text-shadow: 0 4px 0 #fff, 0 8px 24px rgba(31, 35, 64, 0.2);
+    text-shadow: 0 0 18px currentColor, 0 6px 24px rgba(5, 3, 20, 0.6);
     pointer-events: none;
     opacity: 0;
 }
@@ -701,9 +904,11 @@ button:disabled { cursor: not-allowed; }
     padding: 32px 24px max(32px, env(safe-area-inset-bottom));
     text-align: center;
     color: #fff;
+    /* Night: the team's color glows up from below a deep purple screen */
     background:
-        radial-gradient(80vmax 60vmax at 50% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
-        var(--team);
+        radial-gradient(70vmax 50vmax at 50% 110%, color-mix(in srgb, var(--team) 55%, transparent), transparent 65%),
+        radial-gradient(60vmax 40vmax at 50% -10%, rgba(124, 92, 255, 0.25), transparent 60%),
+        var(--bg-deep);
 }
 
 .handoff-dialog[open] .handoff { animation: fade-in 0.3s ease-out; }
@@ -715,7 +920,9 @@ button:disabled { cursor: not-allowed; }
     height: 84px;
     margin-bottom: 8px;
     border-radius: 26px;
-    background: rgba(255, 255, 255, 0.2);
+    background: color-mix(in srgb, var(--team) 30%, transparent);
+    border: 1px solid color-mix(in srgb, var(--team) 60%, transparent);
+    box-shadow: 0 0 30px -4px var(--team);
     animation: phone-wiggle 1.8s ease-in-out infinite;
 }
 
@@ -799,10 +1006,10 @@ button:disabled { cursor: not-allowed; }
 .btn-primary {
     background: var(--brand-grad);
     color: #fff;
-    box-shadow: 0 10px 24px -10px rgba(255, 90, 60, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 24px -10px rgba(255, 93, 143, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-.btn-primary:hover:not(:disabled) { box-shadow: 0 14px 30px -10px rgba(255, 90, 60, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 14px 30px -10px rgba(255, 93, 143, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
 .btn-secondary {
     background: var(--surface);
@@ -890,7 +1097,7 @@ button:disabled { cursor: not-allowed; }
 .sheet-dialog--small { width: min(400px, calc(100vw - 24px)); }
 
 .sheet-dialog::backdrop {
-    background: rgba(31, 35, 64, 0.4);
+    background: rgba(5, 3, 20, 0.6);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
@@ -1127,13 +1334,13 @@ button:disabled { cursor: not-allowed; }
 }
 
 .deck-row input:hover { background: var(--surface-hover); }
-.deck-row input:focus { outline: none; border-color: rgba(255, 90, 60, 0.5); background: var(--surface); }
+.deck-row input:focus { outline: none; border-color: rgba(255, 93, 143, 0.5); background: var(--surface); }
 .deck-row input::placeholder { color: var(--text-faint); font-weight: 400; }
 .deck-row.is-incomplete input:placeholder-shown { border-style: dashed; border-color: rgba(229, 72, 77, 0.5); }
 .deck-row.is-new { animation: row-in 0.4s var(--ease-out); }
 
 @keyframes row-in {
-    from { opacity: 0; transform: translateY(-6px); background: rgba(255, 194, 61, 0.25); }
+    from { opacity: 0; transform: translateY(-6px); background: rgba(255, 93, 143, 0.25); }
 }
 
 .deck-row .icon-btn { width: 36px; height: 36px; }
@@ -1194,7 +1401,7 @@ textarea {
     resize: vertical;
 }
 
-textarea:focus { outline: none; border-color: rgba(255, 90, 60, 0.5); background: var(--surface); }
+textarea:focus { outline: none; border-color: rgba(255, 93, 143, 0.5); background: var(--surface); }
 textarea::placeholder { color: var(--text-faint); }
 
 .import-preview {
@@ -1290,7 +1497,7 @@ textarea::placeholder { color: var(--text-faint); }
     height: 44px;
     border-radius: 12px;
     background: var(--brand-grad);
-    box-shadow: 0 6px 16px -6px rgba(255, 90, 60, 0.7);
+    box-shadow: 0 6px 16px -6px rgba(255, 93, 143, 0.7);
 }
 
 .app-promo-icon .i { width: 26px; height: 26px; stroke-width: 2.8; color: #fff; }
@@ -1320,17 +1527,18 @@ textarea::placeholder { color: var(--text-faint); }
     height: 42px;
     padding: 0 18px;
     border-radius: 12px;
-    background: var(--ink);
+    background: var(--brand-grad);
     color: #fff;
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 15px;
     white-space: nowrap;
     text-decoration: none;
-    transition: background 0.15s, transform 0.15s;
+    box-shadow: 0 8px 22px -10px rgba(255, 93, 143, 0.9);
+    transition: filter 0.15s, transform 0.15s;
 }
 
-.app-promo-get:hover { background: #2d3358; }
+.app-promo-get:hover { filter: brightness(1.1); }
 .app-promo-get:active { transform: scale(0.97); }
 
 .app-promo-close {

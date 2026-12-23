@@ -22,7 +22,7 @@
     // names carry over once, then these are removed.
     const OLD_KEYS = { game: 'wl.game.v2', deck: 'wl.deck.v1', seenHelp: 'wl.seenHelp' };
 
-    const TEAM_COLORS = ['#ef476f', '#118ab2', '#e09100', '#06a77d', '#7c5cff', '#f3722c'];
+    const TEAM_COLORS = ['#ff5d8f', '#4cc9f0', '#ffc94a', '#3ee6b0', '#a78bfa', '#ff8a5c'];
 
     const MAX_TEAMS = 6;
     const MAX_CARD_LEN = 60;
@@ -43,7 +43,7 @@
         { upTo: 50, word: 'Totally' },
     ];
 
-    const CONFETTI_COLORS = ['#ff5a3c', '#ffc23d', '#06a77d', '#118ab2', '#ef476f', '#ffffff'];
+    const CONFETTI_COLORS = ['#ff5d8f', '#7c5cff', '#4cc9f0', '#ffd166', '#3ee6b0', '#ffffff'];
 
     // Used only if clues.json can't be loaded.
     const FALLBACK_DECK = [
@@ -93,6 +93,8 @@
         for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
         return h;
     }
+
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function restartAnimation(el, cls) {
         el.classList.remove(cls);
@@ -507,6 +509,8 @@
     const spotTag = $('#spotTag');
     const gapEl = $('#gap');
     const markerTag = $('#markerTag');
+    const markerEl = $('#marker');
+    const ticksEl = $('#ticks');
     const floatPoints = $('#floatPoints');
     const actionsEl = $('#actions');
     const deckBadge = $('#deckBadge');
@@ -625,6 +629,9 @@
             spotTag.innerHTML = `<b>The spot:</b> ${describeHtml(state.target).replace('<b>', '<b class="q">')}`;
         }
         gapEl.style.left = `${Math.min(state.guess, state.target)}%`;
+        // The tape unrolls from the team's puck toward the spot.
+        gapEl.style.transformOrigin = state.guess <= state.target ? 'left center' : 'right center';
+        board.classList.toggle('rattle', phase === 'reveal' && suspense);
         gapEl.style.width = `${dist}%`;
 
         track.tabIndex = phase === 'guess' ? 0 : -1;
@@ -632,7 +639,26 @@
         setGuess(state.guess);
     }
 
+    let litTick = -1;
+
+    /** Lights the notch the puck passes over, with a tiny buzz where phones support it. */
+    function passTicks(from, to) {
+        if (from === to) return;
+        const lo = Math.min(from, to);
+        const hi = Math.max(from, to);
+        for (let k = Math.ceil(lo / 10); k * 10 <= hi; k++) {
+            if (k * 10 === from || k === litTick) continue;
+            const tick = ticksEl.children[k];
+            if (!tick) continue;
+            litTick = k;
+            tick.classList.add('lit');
+            setTimeout(() => tick.classList.remove('lit'), 90);
+            if (navigator.vibrate && !reducedMotion()) navigator.vibrate(k === 5 ? 12 : 5);
+        }
+    }
+
     function setGuess(pos) {
+        if (state.phase === 'guess') passTicks(state.guess, pos);
         state.guess = pos;
         rail.style.setProperty('--g', pos);
         markerTag.innerHTML = describeHtml(pos);
@@ -720,6 +746,8 @@
         usage.count(`round_reveal|${pts}`);
         suspense = true;
         render();
+        restartAnimation(board, 'thunk');
+        if (navigator.vibrate && !reducedMotion()) navigator.vibrate([18, 40, 10]);
 
         setTimeout(() => {
             suspense = false;
@@ -788,6 +816,23 @@
        ====================================================================== */
 
     let dragging = false;
+    let lastMove = null; // { x, t } of the last pointer move, for the puck's lean
+    let settleTimer = 0;
+
+    /** Leans the puck in the direction it's moving, more the faster it goes. */
+    function lean(e) {
+        if (reducedMotion()) return;
+        const now = performance.now();
+        if (lastMove) {
+            const dt = Math.max(8, now - lastMove.t);
+            const speed = (e.clientX - lastMove.x) / dt; // px per ms
+            const tilt = Math.max(-28, Math.min(28, speed * 22));
+            rail.style.setProperty('--tilt', tilt.toFixed(1));
+        }
+        lastMove = { x: e.clientX, t: now };
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => rail.style.setProperty('--tilt', 0), 70);
+    }
 
     function posFromEvent(e) {
         const r = rail.getBoundingClientRect();
@@ -805,18 +850,24 @@
             dragging = true;
             track.setPointerCapture(e.pointerId);
             board.classList.add('dragging');
+            lastMove = { x: e.clientX, t: performance.now() };
             setGuess(posFromEvent(e));
         });
 
         track.addEventListener('pointermove', (e) => {
             if (!dragging) return;
+            lean(e);
             setGuess(posFromEvent(e));
         });
 
         const end = () => {
             if (!dragging) return;
             dragging = false;
+            lastMove = null;
+            clearTimeout(settleTimer);
             board.classList.remove('dragging');
+            rail.style.setProperty('--tilt', 0);
+            restartAnimation(markerEl, 'drop');
             save();
         };
         track.addEventListener('pointerup', end);

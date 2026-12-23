@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="theme-color" content="#120e2e" />
     <title>ThisClose · A Pass-and-Play Party Game</title>
     <meta name="description" content="ThisClose is a free pass-and-play party game for families and friends. One player gives a clue, and the team guesses where it lands between two opposites. Get THIS close for big points!" />
     <meta name="keywords" content="ThisClose, party game, family game, pass and play, guessing game, opposites, team game, free online game" />
@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=9" />
+    <link rel="stylesheet" href="style.css?v=10" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ0TQPSV7S"></script>
@@ -113,8 +113,9 @@
                     <div class="rail" id="rail">
                         <div class="rail-bg">
                             <div class="spot-glow" id="spotGlow"></div>
-                            <div class="ticks" id="ticks"></div>
                         </div>
+                        <div class="shutter" aria-hidden="true"></div>
+                        <div class="ticks" id="ticks"></div>
                         <div class="gap" id="gap"></div>
                         <div class="spot" id="spot">
                             <div class="spot-pin"></div>
@@ -317,7 +318,7 @@
     <div class="toast-region" id="toasts" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=9"></script>
+    <script src="script.js?v=10"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
