@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#120e2e" />
+    <script src="theme.js?v=13"></script>
     <title>ThisClose · A Pass-and-Play Party Game</title>
     <meta name="description" content="ThisClose is a free pass-and-play party game for families and friends. One player gives a clue, and the team guesses where it lands between two opposites. Get THIS close for big points!" />
     <meta name="keywords" content="ThisClose, party game, family game, pass and play, guessing game, opposites, team game, free online game" />
@@ -19,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="style.css?v=13" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ0TQPSV7S"></script>
@@ -43,6 +44,8 @@
             <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
             <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
             <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
             <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
             <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
             <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -77,6 +80,9 @@
                 <button class="tb-btn" id="teamsBtn" type="button" title="Edit teams">
                     <svg class="i"><use href="#i-users"/></svg>
                     <span class="tb-label">Teams</span>
+                </button>
+                <button class="tb-btn" id="themeBtn" type="button" title="Light mode" aria-label="Switch to light mode">
+                    <svg class="i"><use href="#i-sun" id="themeIcon"/></svg>
                 </button>
                 <button class="tb-btn" id="helpBtn" type="button" title="How to play" aria-label="How to play">
                     <svg class="i"><use href="#i-help"/></svg>
@@ -326,7 +332,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=13"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

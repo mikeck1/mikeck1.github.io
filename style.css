@@ -45,8 +45,118 @@
 
     --team: #ff5d8f;
 
+    /* Result colors, by how good the score was */
+    --tier-bullseye: #ffd166;
+    --tier-huge: #3ee6b0;
+    --tier-great: #4cc9f0;
+    --tier-good: #a78bfa;
+    --tier-small: #c9c3ee;
+    --tier-miss: #9a93cc;
+
     color-scheme: dark;
 }
+
+/* Light mode: warm cream with tangerine (dark mode, above, is the default) */
+[data-theme="light"] {
+    --bg: #fbf7f0;
+    --bg-deep: #f4ecdf;
+    --surface: #ffffff;
+    --surface-2: #f6f1e8;
+    --surface-hover: #efe7da;
+    --field: #f6f1e8;
+    --border: #e8dfd0;
+    --border-strong: #d8cab3;
+
+    --text: #1f2340;
+    --text-dim: #5b5f7a;
+    --text-faint: #6c7088;
+    --ink: #1f2340;
+
+    --brand: #ff5a3c;
+    --brand-deep: #c43d2e;
+    --brand-grad: linear-gradient(135deg, #ff7a3d 0%, #ff5a3c 50%, #ff3f62 100%);
+    --violet: #7c5cff;
+    --sky: #118ab2;
+    --sun: #ffc23d;
+    --danger: #e5484d;
+    --glow-pink: rgba(255, 90, 60, 0.45);
+    --glow-violet: rgba(124, 92, 255, 0.3);
+
+    --shadow-sm: 0 1px 2px rgba(31, 35, 64, 0.06), 0 2px 6px rgba(31, 35, 64, 0.05);
+    --shadow-md: 0 2px 4px rgba(31, 35, 64, 0.04), 0 12px 32px -12px rgba(31, 35, 64, 0.18);
+    --shadow-lg: 0 24px 60px -16px rgba(31, 35, 64, 0.35);
+
+    --team: #ef476f;
+
+    --tier-bullseye: #c27c00;
+    --tier-huge: #06875f;
+    --tier-great: #0e7499;
+    --tier-good: #6847e0;
+    --tier-small: #5b5f7a;
+    --tier-miss: #6c7088;
+
+    color-scheme: light;
+}
+
+[data-theme="light"] body::before {
+    background:
+        radial-gradient(55vmax 40vmax at 0% -10%, rgba(255, 194, 61, 0.22), transparent 60%),
+        radial-gradient(55vmax 40vmax at 100% 0%, rgba(255, 90, 60, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+
+/* The game board and the bar by day: a white board, a cream slot, a paper-white cover */
+[data-theme="light"] .board {
+    border-color: var(--border);
+    background: linear-gradient(180deg, #ffffff 0%, #fdfaf5 100%);
+    box-shadow: var(--shadow-md);
+}
+
+[data-theme="light"] .rail-bg {
+    background: linear-gradient(180deg, #e9e0d0 0%, #f6f1e8 100%);
+    box-shadow: inset 0 3px 6px rgba(31, 35, 64, 0.14), 0 1px 0 #fff;
+}
+
+[data-theme="light"] .rail-bg::after { opacity: 0.35; box-shadow: none; }
+
+[data-theme="light"] .shutter {
+    background:
+        repeating-linear-gradient(90deg, rgba(31, 35, 64, 0.04) 0 2px, transparent 2px 9px),
+        linear-gradient(180deg, #ffffff 0%, #f3ece0 100%);
+    border-color: var(--border-strong);
+    box-shadow: 0 4px 10px -4px rgba(31, 35, 64, 0.25), inset 0 1px 0 #fff;
+}
+
+[data-theme="light"] .shutter::after {
+    background: repeating-linear-gradient(90deg, rgba(31, 35, 64, 0.3) 0 2px, transparent 2px 4px);
+}
+
+[data-theme="light"] .ticks span { background: rgba(31, 35, 64, 0.2); }
+[data-theme="light"] .ticks span.mid { background: rgba(31, 35, 64, 0.32); }
+[data-theme="light"] .ticks span.lit { background: var(--brand); box-shadow: 0 0 6px 1px var(--glow-pink); }
+
+[data-theme="light"] .spot-pin {
+    background: linear-gradient(180deg, #ffb39f 0%, var(--brand) 40%, #e03a22 100%);
+    border-color: #fff;
+    box-shadow: 0 4px 12px -2px rgba(255, 90, 60, 0.6);
+}
+
+[data-theme="light"] .spot-tag { box-shadow: none; }
+[data-theme="light"] .marker-tag { border-color: transparent; box-shadow: 0 8px 18px -8px rgba(31, 35, 64, 0.6); }
+[data-theme="light"] .marker::after { background: radial-gradient(closest-side, rgba(31, 35, 64, 0.3), transparent); }
+[data-theme="light"] .marker-knob { border-color: #fff; box-shadow: 0 0 0 1px rgba(31, 35, 64, 0.1), 0 6px 16px -4px color-mix(in srgb, var(--team) 70%, transparent), inset 0 -4px 6px rgba(0, 0, 0, 0.15); }
+[data-theme="light"] .gap { background: repeating-linear-gradient(90deg, #e09100 0 8px, transparent 8px 14px); box-shadow: none; }
+[data-theme="light"] .result-pts { text-shadow: none; }
+[data-theme="light"] .float-points { background: rgba(255, 255, 255, 0.92); color: #c27c00; border-color: #ffc23d; text-shadow: none; }
+
+/* The pass-the-phone screen by day: the team's own color */
+[data-theme="light"] .handoff {
+    background:
+        radial-gradient(80vmax 60vmax at 50% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
+        color-mix(in srgb, var(--team) 82%, #1f2340);
+}
+
+[data-theme="light"] .handoff-icon { background: rgba(255, 255, 255, 0.2); border-color: transparent; box-shadow: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 

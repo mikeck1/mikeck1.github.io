@@ -22,7 +22,11 @@
     // names carry over once, then these are removed.
     const OLD_KEYS = { game: 'wl.game.v2', deck: 'wl.deck.v1', seenHelp: 'wl.seenHelp' };
 
-    const TEAM_COLORS = ['#ff5d8f', '#4cc9f0', '#ffc94a', '#3ee6b0', '#a78bfa', '#ff8a5c'];
+    // Team colors: neon at night, deeper by day so they read on white.
+    const TEAM_COLORS_DARK = ['#ff5d8f', '#4cc9f0', '#ffc94a', '#3ee6b0', '#a78bfa', '#ff8a5c'];
+    const TEAM_COLORS_LIGHT = ['#ef476f', '#118ab2', '#e09100', '#06a77d', '#7c5cff', '#f3722c'];
+    const TEAM_COLORS = TEAM_COLORS_DARK; // same length; used for counting colors
+    const isLight = () => document.documentElement.dataset.theme === 'light';
 
     const MAX_TEAMS = 6;
     const MAX_CARD_LEN = 60;
@@ -428,7 +432,7 @@
     const save = () => store.set(KEYS.game, state);
     const teamName = (t, i) => (t.name.trim() || `Team ${i + 1}`);
     const currentTeam = () => state.teams[state.current] || state.teams[0];
-    const teamColor = (t) => TEAM_COLORS[t.color % TEAM_COLORS.length];
+    const teamColor = (t) => (isLight() ? TEAM_COLORS_LIGHT : TEAM_COLORS_DARK)[t.color % TEAM_COLORS.length];
 
     function scoreFor(guess, target) {
         return Math.max(0, MAX_POINTS - Math.floor(Math.abs(guess - target) / STEPS_PER_POINT));
@@ -456,14 +460,7 @@
     }
 
     function scoreColor(pts) {
-        return {
-            bullseye: '#ffd166',
-            huge: '#3ee6b0',
-            great: '#4cc9f0',
-            good: '#a78bfa',
-            small: '#c9c3ee',
-            miss: '#9a93cc',
-        }[scoreTier(pts)];
+        return `var(--tier-${scoreTier(pts)})`;
     }
 
     // Describe a position in words, e.g. { word: 'Pretty', side: 1 } for 78.
@@ -1612,6 +1609,24 @@
 
         $('#deckBtn').addEventListener('click', openDeck);
         $('#teamsBtn').addEventListener('click', openTeams);
+        const themeBtn = $('#themeBtn');
+        const showThemeButton = () => {
+            const next = isLight() ? 'dark' : 'light';
+            $('#themeIcon').setAttribute('href', next === 'light' ? '#i-sun' : '#i-moon');
+            themeBtn.title = next === 'light' ? 'Light mode' : 'Dark mode';
+            themeBtn.setAttribute('aria-label', `Switch to ${next} mode`);
+        };
+        showThemeButton();
+        themeBtn.addEventListener('click', () => {
+            const next = isLight() ? 'dark' : 'light';
+            usage.count(`theme|${next}`);
+            window.ThisCloseTheme?.set(next);
+        });
+        document.addEventListener('themechange', () => {
+            showThemeButton();
+            render();
+        });
+
         $('#helpBtn').addEventListener('click', () => {
             usage.count('help_open');
             openDialog($('#helpDialog'));
