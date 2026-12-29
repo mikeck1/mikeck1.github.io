@@ -1514,7 +1514,7 @@
     const APP_PROMO = {
         dismissedKey: 'thisclose.appPromo.dismissed.v1',
         dismissDays: 90, // a closed banner comes back after this long
-        roundFrom: 2, // the after-reveal line shows from this round on
+        roundFrom: 1, // the after-reveal line shows from this round on
     };
 
     function appStoreUrl(ct) {

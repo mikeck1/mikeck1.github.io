@@ -1848,7 +1848,8 @@ textarea::placeholder { color: var(--text-faint); }
     text-decoration: none;
 }
 
-.round-promo a b { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.round-promo a { padding: 9px 18px; border: 2px solid var(--brand); border-radius: 999px; }
+.round-promo a b { color: var(--text); }
 .round-promo a:hover b { color: var(--brand-deep); }
 
 /* ==========================================================================

@@ -5,19 +5,22 @@
 // player is offline or the network is very slow.
 //
 // Bump CACHE_NAME only when you change the PRECACHE list below.
-const CACHE_NAME = 'thisclose-cache-v11';
+const CACHE_NAME = 'thisclose-cache-v12';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=14',
-  './script.js?v=17',
+  './style.css?v=15',
+  './script.js?v=18',
   './theme.js?v=14',
   './clues.json',
   './privacy.html',
   './terms.html',
   './about.html',
+  './how-to-play.html',
+  './clue-ideas.html',
+  './party-tips.html',
   './changelog.html',
   './support.html',
   'https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js',
