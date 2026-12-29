@@ -1,5 +1,13 @@
 # Can mikeck1.github.io run ads?
 
+## Status, 2026-12-29 (the research below is from December 20 and is history)
+
+- The AdSense account already existed (same publisher ID as AdMob) and was reactivated. `mikeck1.github.io` is verified and **submitted for review**; approval is not guaranteed.
+- Live: `ads.txt`, the AdSense loader on every page, How to Play, Clue Ideas and Game Night Tips, updated privacy and support text.
+- Auto ads: overlay formats (anchor, side rail, full-screen) are off so nothing covers the game. In-page formats are on.
+- European consent message: active. US states message: not created yet.
+- If rejected: read the reason in AdSense ▸ Sites, fix it, request review again. Don't add hidden or filler text.
+
 Research only, December 20, 2026. Nothing has been signed up for and no ad code is on the site.
 
 ## Short answer
