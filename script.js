@@ -1514,8 +1514,7 @@
     const APP_PROMO = {
         dismissedKey: 'thisclose.appPromo.dismissed.v1',
         dismissDays: 90, // a closed banner comes back after this long
-        roundFrom: 4, // the after-reveal line waits until this turn (two each with two teams)...
-        minPoints: 8, // ...and for a turn that scored at least this: ask on a high, not after a miss
+        roundFrom: 2, // the after-reveal line shows from this turn on, after every reveal
     };
 
     function appStoreUrl(ct) {
@@ -1556,7 +1555,6 @@
             return typeof at === 'number' && Date.now() - at < APP_PROMO.dismissDays * 86400000;
         };
         let dismissed = isDismissed();
-        let askedOnRound = null; // the after-reveal line shows on one turn per visit, no more
 
         const shown = new Set();
         const countShown = (ct) => {
@@ -1616,8 +1614,7 @@
         function update() {
             if (!on) return;
             const revealed = state.phase === 'reveal' && !suspense;
-            if (revealed && askedOnRound === null && state.round >= APP_PROMO.roundFrom && state.lastScore >= APP_PROMO.minPoints) askedOnRound = state.round;
-            const visible = !dismissed && revealed && state.round === askedOnRound;
+            const visible = !dismissed && revealed && state.round >= APP_PROMO.roundFrom;
             roundPromo.classList.toggle('is-visible', visible); // hidden with visibility, so it isn't focusable either
             if (bannerOn && !dismissed) banner.hidden = visible; // never two app prompts on screen at once
             if (visible) countShown('web-endgame');
