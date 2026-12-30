@@ -1514,7 +1514,8 @@
     const APP_PROMO = {
         dismissedKey: 'thisclose.appPromo.dismissed.v1',
         dismissDays: 90, // a closed banner comes back after this long
-        roundFrom: 1, // the after-reveal line shows from this round on
+        roundFrom: 4, // the after-reveal line waits until this turn (two each with two teams)...
+        minPoints: 8, // ...and for a turn that scored at least this: ask on a high, not after a miss
     };
 
     function appStoreUrl(ct) {
@@ -1538,7 +1539,8 @@
 
         const ua = navigator.userAgent;
         const iOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-        const android = /Android/i.test(ua);
+        // Android's "Desktop site" setting drops "Android" from the user agent, leaving a touch-screen Linux.
+        const android = /Android/i.test(ua) || (/Linux/.test(ua) && navigator.maxTouchPoints > 1);
         // Safari on iOS shows Apple's Smart App Banner (the apple-itunes-app meta tag), so it gets
         // no second banner. Other iOS browsers and in-app browsers (Instagram, TikTok…) don't.
         const iosSafari = iOS && /Safari\//.test(ua)
@@ -1554,6 +1556,7 @@
             return typeof at === 'number' && Date.now() - at < APP_PROMO.dismissDays * 86400000;
         };
         let dismissed = isDismissed();
+        let askedOnRound = null; // the after-reveal line shows on one turn per visit, no more
 
         const shown = new Set();
         const countShown = (ct) => {
@@ -1578,11 +1581,11 @@
             }
         }
 
-        function dismiss() {
+        function dismiss(ct = 'web-banner') {
             dismissed = true;
             store.set(APP_PROMO.dismissedKey, Date.now());
-            usage.count('banner_dismissed|web-banner');
-            const hadFocus = banner.contains(document.activeElement);
+            usage.count(`banner_dismissed|${ct}`);
+            const hadFocus = banner.contains(document.activeElement) || roundPromo.contains(document.activeElement);
             banner.hidden = true;
             update();
             if (hadFocus) $('.site-footer a')?.focus();
@@ -1595,7 +1598,8 @@
             roundPromo.hidden = false; // keeps its space so nothing jumps; update() shows the text
             if (bannerOn && !dismissed) showBanner();
 
-            $('#appPromoClose').addEventListener('click', dismiss);
+            $('#appPromoClose').addEventListener('click', () => dismiss());
+            $('#roundPromoClose').addEventListener('click', () => dismiss('web-endgame'));
             // Left, middle and keyboard clicks on any App Store link.
             const onClick = (e) => {
                 const link = e.target.closest('a[data-ct]');
@@ -1611,8 +1615,11 @@
         // Called on every render: the after-reveal line shows once a round's score is in.
         function update() {
             if (!on) return;
-            const visible = !dismissed && state.phase === 'reveal' && !suspense && state.round >= APP_PROMO.roundFrom;
+            const revealed = state.phase === 'reveal' && !suspense;
+            if (revealed && askedOnRound === null && state.round >= APP_PROMO.roundFrom && state.lastScore >= APP_PROMO.minPoints) askedOnRound = state.round;
+            const visible = !dismissed && revealed && state.round === askedOnRound;
             roundPromo.classList.toggle('is-visible', visible); // hidden with visibility, so it isn't focusable either
+            if (bannerOn && !dismissed) banner.hidden = visible; // never two app prompts on screen at once
             if (visible) countShown('web-endgame');
         }
 
