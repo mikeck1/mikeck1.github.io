@@ -3,8 +3,9 @@
 ## Status, 2026-12-31
 
 - **AdSense approved** (email and "Ready" in AdSense ▸ Sites), `ads.txt` authorized. Publisher `ca-pub-7738904226951665`.
-- **Banner: live.** Display unit "ThisClose web - below game" (slot `1154953812`) in `index.html`: below the footer, or in the right margin on screens 1340px and wider. Keep it 150px or more from the game's controls (AdSense's recommendation for games). It collapses when unfilled.
+- **Banner: live.** Display unit "ThisClose web - below game" (slot `1154953812`) in `index.html`: below the footer, or in the right margin on screens 1340px and wider. Keep it 150px or more from the game's controls (AdSense's recommendation for games). It collapses when unfilled. Seen filling with test ads on the live site on 2026-12-31 (390px and 1440px wide).
 - **Auto ads:** on for the text pages, overlay formats off. The game page (`/` and `/index.html`) is excluded, so Google never places its own ads inside the game.
+- **Auto optimize:** on, with winners applied automatically (50% of traffic), so it may try other formats on the text pages. The game page is excluded from Auto ads.
 - **In-game ads (H5 Games Ads): built, switched off.** Application sent 2026-12-29, no answer yet. A full-screen ad between turns (every 2nd turn, at least 60 s apart) and a reward ad in the Deck window that adds the Bonus Pack, the same as the iPhone app. **When Google accepts:** set `H5_ADS = true` in `script.js`, then bump `script.js?v=` in `index.html`, `sw.js` and `sw.js`'s `CACHE_NAME`.
 - **Testing:** on localhost add `data-adbreak-test="on"` to the AdSense script tag (don't commit it) and open `?h5ads=1`. An ad blocker hides or stubs the ads, so use a browser without one. Never click live ads.
 - Counted anonymously once the in-game ads are on: `ad_break|between-turns`, `ad_reward|offered`, `ad_reward|viewed`.
