@@ -1,12 +1,15 @@
 # Can mikeck1.github.io run ads?
 
-## Status, 2026-12-29 (the research below is from December 20 and is history)
+## Status, 2026-12-31
 
-- The AdSense account already existed (same publisher ID as AdMob) and was reactivated. `mikeck1.github.io` is verified and **submitted for review**; approval is not guaranteed.
-- Live: `ads.txt`, the AdSense loader on every page, How to Play, Clue Ideas and Game Night Tips, updated privacy and support text.
-- Auto ads: overlay formats (anchor, side rail, full-screen) are off so nothing covers the game. In-page formats are on.
-- European consent message: active. US states opt-out message: published 2026-12-29. sitemap.xml and robots.txt added.
-- If rejected: read the reason in AdSense ▸ Sites, fix it, request review again. Don't add hidden or filler text.
+- **AdSense approved** (email and "Ready" in AdSense ▸ Sites), `ads.txt` authorized. Publisher `ca-pub-7738904226951665`.
+- **Banner: live.** Display unit "ThisClose web - below game" (slot `1154953812`) in `index.html`: below the footer, or in the right margin on screens 1340px and wider. Keep it 150px or more from the game's controls (AdSense's recommendation for games). It collapses when unfilled.
+- **Auto ads:** on for the text pages, overlay formats off. The game page (`/` and `/index.html`) is excluded, so Google never places its own ads inside the game.
+- **In-game ads (H5 Games Ads): built, switched off.** Application sent 2026-12-29, no answer yet. A full-screen ad between turns (every 2nd turn, at least 60 s apart) and a reward ad in the Deck window that adds the Bonus Pack, the same as the iPhone app. **When Google accepts:** set `H5_ADS = true` in `script.js`, then bump `script.js?v=` in `index.html`, `sw.js` and `sw.js`'s `CACHE_NAME`.
+- **Testing:** on localhost add `data-adbreak-test="on"` to the AdSense script tag (don't commit it) and open `?h5ads=1`. An ad blocker hides or stubs the ads, so use a browser without one. Never click live ads.
+- Counted anonymously once the in-game ads are on: `ad_break|between-turns`, `ad_reward|offered`, `ad_reward|viewed`.
+- **Owner's to do:** AdSense asks for tax information (AdSense ▸ Home ▸ Add tax information).
+- European consent message: active. US states opt-out message: published 2026-12-29.
 
 Research only, December 20, 2026. Nothing has been signed up for and no ad code is on the site.
 

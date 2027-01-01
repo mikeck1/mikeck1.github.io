@@ -365,6 +365,19 @@
         return FALLBACK_DECK.map((c) => c.slice());
     }
 
+    const BONUS_KEY = 'thisclose.bonusPack.v1'; // set once a reward ad has added the pack
+
+    async function loadBonusCards() {
+        try {
+            const res = await fetch('bonus.json');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return pairsFromList((await res.json()).cards).cards;
+        } catch (err) {
+            console.warn('Could not load bonus.json', err);
+            return [];
+        }
+    }
+
     function loadDeck() {
         const saved = store.get(KEYS.deck);
         if (saved && Array.isArray(saved.cards)) {
@@ -841,6 +854,7 @@
         state.guess = MIDDLE;
         state.lastScore = null;
         render();
+        webAds.betweenTurns();
     }
 
     function newGame() {
@@ -1214,6 +1228,7 @@
         deckSearch.value = '';
         renderDeckList();
         openDialog(deckDialog);
+        offerBonusPack();
     }
 
     function renderDeckSummary() {
@@ -1624,6 +1639,114 @@
     })();
 
     /* ======================================================================
+       In-game ads (Google H5 Games Ads, the Ad Placement API)
+       A full-screen ad between some turns, and an optional one that adds the
+       Bonus Pack: the same pacing and reward as the iPhone app. Off until
+       Google accepts the site for H5 Games Ads (WEB-ADS.md); set H5_ADS to
+       true then. ?h5ads=1 turns it on for local testing. The game never waits
+       for an ad: a blocked or missing one changes nothing.
+       ====================================================================== */
+
+    const H5_ADS = false;
+    const AD_PACING = { turns: 2, gapMs: 60000 };
+
+    const webAds = (() => {
+        const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        const on = H5_ADS || (local && new URLSearchParams(location.search).get('h5ads') === '1');
+        let turns = 0;
+        let last = Date.now(); // the first full-screen ad waits too
+        const push = (o) => (window.adsbygoogle = window.adsbygoogle || []).push(o);
+
+        return {
+            start() {
+                if (on) push({ preloadAdBreaks: 'on', sound: 'on' });
+            },
+            // Called once the next team's turn is already on screen.
+            betweenTurns() {
+                if (!on) return;
+                turns += 1;
+                if (turns < AD_PACING.turns || Date.now() - last < AD_PACING.gapMs) return;
+                push({
+                    type: 'next',
+                    name: 'between-turns',
+                    beforeAd: () => {
+                        turns = 0;
+                        last = Date.now();
+                        usage.count('ad_break|between-turns');
+                    },
+                });
+            },
+            // onReady(show) runs only if there's an ad; show() must be called from a tap.
+            offerReward(name, { onReady, onViewed, onDone }) {
+                if (!on) return;
+                push({
+                    type: 'reward',
+                    name,
+                    beforeReward: (showAd) => {
+                        usage.count(`ad_reward|offered`);
+                        onReady(showAd);
+                    },
+                    adDismissed: () => {},
+                    adViewed: () => {
+                        usage.count(`ad_reward|viewed`);
+                        onViewed();
+                    },
+                    adBreakDone: () => onDone(),
+                });
+            },
+        };
+    })();
+
+    /** Offers the Bonus Pack in the deck sheet when a reward ad is ready. */
+    function offerBonusPack() {
+        const offer = $('#bonusOffer');
+        offer.hidden = true;
+        if (store.get(BONUS_KEY)) return;
+        let watching = false;
+        webAds.offerReward('bonus-pack', {
+            onReady: (showAd) => {
+                offer.hidden = false;
+                $('#bonusBtn').onclick = () => {
+                    offer.hidden = true;
+                    watching = true;
+                    deckDialog.close(); // a modal dialog would sit on top of the ad
+                    showAd();
+                };
+            },
+            onViewed: unlockBonusPack,
+            onDone: () => {
+                offer.hidden = true;
+                if (!watching) return;
+                watching = false;
+                setTimeout(() => {
+                    renderDeckList();
+                    openDialog(deckDialog);
+                }, 0);
+            },
+        });
+    }
+
+    async function unlockBonusPack() {
+        const cards = await loadBonusCards();
+        if (!cards.length) {
+            toast('Couldn’t load the Bonus Pack. Try again.');
+            return;
+        }
+        store.set(BONUS_KEY, true);
+        defaultDeck = pairsFromList([...defaultDeck, ...cards]).cards;
+        if (deckIsCustom) {
+            const have = deckKeys();
+            deck.push(...cards.filter((c) => !have.has(cardKey(...c))).map(makeItem));
+            saveDeck();
+        } else {
+            deck = defaultDeck.map(makeItem);
+        }
+        renderDeckList();
+        render();
+        toast(`Bonus Pack added: ${cards.length} cards`);
+    }
+
+    /* ======================================================================
        Wiring + init
        ====================================================================== */
 
@@ -1694,7 +1817,9 @@
 
         state = loadState();
         appPromo.start();
+        webAds.start();
         defaultDeck = await loadDefaultDeck();
+        if (store.get(BONUS_KEY)) defaultDeck = pairsFromList([...defaultDeck, ...(await loadBonusCards())]).cards;
         deck = loadDeck();
         render();
 

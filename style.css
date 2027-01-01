@@ -1976,3 +1976,34 @@ textarea::placeholder { color: var(--text-faint); }
 
 .changelog-content ul { padding-left: 20px; }
 .changelog-content li { margin-bottom: 6px; }
+
+/* ==========================================================================
+   Ads
+   ========================================================================== */
+
+.ad-slot { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 16px; }
+.ad-slot:has(> ins[data-adsbygoogle-status]) { padding-top: 24px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.ad-slot:has(> ins[data-ad-status="unfilled"]) { display: none; }
+
+/* Wide screens have an empty right margin: 150px clear of the game. */
+@media (min-width: 1340px) {
+    .ad-slot { position: absolute; top: 96px; left: calc(50% + 490px); width: 160px; padding: 0; }
+    .ad-slot:has(> ins[data-adsbygoogle-status]) { padding: 0; }
+}
+
+.bonus-offer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-dim);
+}
+
+.bonus-offer[hidden] { display: none; }
+.bonus-offer strong { display: block; color: var(--text); }
+.bonus-offer .btn { flex: none; }
+
+@media (max-width: 520px) { .bonus-offer { padding-left: 20px; padding-right: 20px; } }

@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=15" />
+    <link rel="stylesheet" href="style.css?v=16" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ0TQPSV7S"></script>
@@ -33,7 +33,7 @@
             gtag('config', 'G-HZ0TQPSV7S');
         }
     </script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7738904226951665" crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7738904226951665" data-ad-frequency-hint="60s" crossorigin="anonymous"></script>
 </head>
 
 <body>
@@ -196,6 +196,19 @@
         </footer>
     </div>
 
+    <!-- AdSense display unit "ThisClose web - below game". Below the footer, or in the right margin
+         on wide screens (style.css), so it's never close to the game's buttons. -->
+    <div class="ad-slot" aria-label="Advertisement">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    <script>
+        (function () {
+            // Local testing asks for test ads only.
+            if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+        })();
+    </script>
+
     <!-- Pass-the-phone hand-off -->
     <dialog id="handoffDialog" class="handoff-dialog" aria-labelledby="handoffTitle">
         <div class="handoff">
@@ -281,6 +294,11 @@
                     <button class="btn btn-sm btn-secondary" id="exportBtn" type="button"><svg class="i"><use href="#i-download"/></svg> Export</button>
                 </div>
             </div>
+            <!-- Shown only while Google has a reward ad ready (script.js: webAds) -->
+            <div class="bonus-offer" id="bonusOffer" hidden>
+                <span class="bonus-offer-text"><strong>Bonus Pack</strong> 100 more cards. Watch a short ad to add them.</span>
+                <button class="btn btn-sm btn-primary" id="bonusBtn" type="button">Watch ad</button>
+            </div>
             <div class="sheet-body deck-body">
                 <ul class="deck-list" id="deckList"></ul>
                 <div class="deck-empty" id="deckEmpty" hidden></div>
@@ -340,7 +358,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=18"></script>
+    <script src="script.js?v=19"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
