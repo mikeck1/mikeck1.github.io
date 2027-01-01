@@ -675,6 +675,8 @@
         const revealed = phase === 'reveal' && !suspense;
 
         board.dataset.phase = phase;
+        // Once there are buttons lower down, the ad banner moves clear of them and stays (style.css).
+        if (phase !== 'ready' || noCards) $('.app').classList.add('is-playing');
         board.classList.toggle('is-ready', phase === 'ready' && !noCards);
         board.classList.toggle('can-drag', phase === 'guess');
         board.classList.toggle('show-spot', phase === 'clue' || revealed);

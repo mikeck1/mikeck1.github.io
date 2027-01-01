@@ -1981,14 +1981,25 @@ textarea::placeholder { color: var(--text-faint); }
    Ads
    ========================================================================== */
 
-.ad-slot { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 16px; }
-.ad-slot:has(> ins[data-adsbygoogle-status]) { padding-top: 24px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-.ad-slot:has(> ins[data-ad-status="unfilled"]) { display: none; }
+/* Between the game and the app banner, its space kept from the start (index.html sets the size). On the
+   first screen it sits 150px under the only button, so phones show it without scrolling. Once a turn
+   starts (script.js adds .is-playing) it drops to 150px under the lower buttons and stays there, so it
+   never moves up under a finger that just tapped. */
+.ad-slot { width: 100%; }
+.app > .ad-slot { margin: -58px auto 32px; }
+.app.is-playing > .ad-slot { margin-top: 98px; }
+.app > .ad-slot:has(~ .app-promo:not([hidden])) { margin-bottom: 0; }
+/* No "get the iPhone app" line under the buttons (Android): the ad makes up that space itself. */
+.app:has(.round-promo[hidden]) > .ad-slot { margin-top: -2px; }
+.app.is-playing:has(.round-promo[hidden]) > .ad-slot { margin-top: 154px; }
+/* The narrowest phones: let the 320px banner use the side padding. */
+@media (max-width: 351px) { .app > .ad-slot { width: calc(100% + 32px); margin-left: -16px; margin-right: -16px; } }
+/* Unfilled keeps its space, so the game doesn't shift mid-turn. */
+.ad-slot:has(> ins[data-ad-status="unfilled"]) { visibility: hidden; }
 
 /* Wide screens have an empty right margin: 150px clear of the game. */
 @media (min-width: 1340px) {
-    .ad-slot { position: absolute; top: 96px; left: calc(50% + 490px); width: 160px; padding: 0; }
-    .ad-slot:has(> ins[data-adsbygoogle-status]) { padding: 0; }
+    .app > .ad-slot, .app.is-playing > .ad-slot { position: absolute; top: 96px; left: calc(50% + 490px); width: 160px; margin: 0 !important; }
 }
 
 .bonus-offer {

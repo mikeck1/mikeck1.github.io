@@ -20,7 +20,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=16" />
+    <link rel="stylesheet" href="style.css?v=17" />
+    <!-- The ad banner's size. Google supports sizing an ad unit from CSS in the page, not from a stylesheet file. -->
+    <style>
+        .web-ad { width: 320px; height: 100px; margin: 0 auto; }
+        @media (min-width: 520px) and (min-height: 520px) { .web-ad { width: 468px; height: 60px; } }
+        @media (min-width: 1340px) { .web-ad { width: 160px; height: 600px; } }
+    </style>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ0TQPSV7S"></script>
@@ -183,6 +189,19 @@
             </p>
         </main>
 
+        <!-- AdSense display unit "ThisClose web - below game": between the game and the app banner, or in the
+             right margin on wide screens (style.css). Its size is set in the <style> block in the head. -->
+        <div class="ad-slot" aria-label="Advertisement">
+            <ins class="adsbygoogle web-ad" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812"></ins>
+        </div>
+        <script>
+            (function () {
+                // A test device and local testing ask for test ads only.
+                if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            })();
+        </script>
+
         <!-- iPhone app promotion (script.js decides who sees it; Safari on iOS gets Apple's banner instead) -->
         <aside class="app-promo" id="appPromo" aria-label="ThisClose app for iPhone and iPad" hidden>
             <span class="app-promo-icon" aria-hidden="true"><svg class="i"><use href="#i-pinch"/></svg></span>
@@ -213,19 +232,6 @@
             <p><a href="https://mikeck1.github.io/teamwalter-site/" target="_blank" rel="noopener">More apps from Team Walter</a></p>
         </footer>
     </div>
-
-    <!-- AdSense display unit "ThisClose web - below game". Below the footer, or in the right margin
-         on wide screens (style.css), so it's never close to the game's buttons. -->
-    <div class="ad-slot" aria-label="Advertisement">
-        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
-    <script>
-        (function () {
-            // A test device and local testing ask for test ads only.
-            if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-        })();
-    </script>
 
     <!-- Pass-the-phone hand-off -->
     <dialog id="handoffDialog" class="handoff-dialog" aria-labelledby="handoffTitle">
@@ -376,7 +382,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=21"></script>
+    <script src="script.js?v=22"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
