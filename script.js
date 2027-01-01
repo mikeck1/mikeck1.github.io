@@ -131,7 +131,9 @@
     };
 
     const usage = (() => {
-        const env = COUNTS.hosts[location.hostname];
+        // A test device (?adtest=1) counts as dev, so its ad events never look like visitors'.
+        const host = COUNTS.hosts[location.hostname];
+        const env = host && window.thisCloseAdTest ? 'dev' : host;
         const utcDay = (d = new Date()) => d.toISOString().slice(0, 10);
         const coarse = !!window.matchMedia?.('(pointer: coarse)').matches;
         const device = !coarse ? 'desktop' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
