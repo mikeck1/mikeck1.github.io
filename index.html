@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=18" />
+    <link rel="stylesheet" href="style.css?v=19" />
     <!-- The ad banners' sizes. Google supports sizing an ad unit from CSS in the page, not from a stylesheet file. -->
     <style>
         .web-ad { width: 320px; height: 100px; margin: 0 auto; }
@@ -28,7 +28,7 @@
         @media (min-width: 1340px) { .web-ad { width: 160px; height: 600px; } }
         .web-bar { width: 320px; height: 50px; margin: 0 auto; }
         @media (min-width: 520px) and (min-height: 520px) { .web-bar { width: 468px; height: 60px; } }
-        @media (min-width: 1340px) { .web-bar { display: none !important; } }
+        @media (min-width: 760px) and (min-height: 700px) { .web-bar { width: 728px; height: 90px; } }
     </style>
 
     <!-- Google tag (gtag.js) -->
@@ -129,8 +129,6 @@
         <script>
             (function () {
                 var ins = document.querySelector('.ad-bar ins');
-                // Wide screens hide the bar. Taken out before the push, or Google would still load an ad nobody sees.
-                if (getComputedStyle(ins).display === 'none') { ins.parentNode.remove(); return; }
                 // A test device and local testing ask for test ads only.
                 if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ins.setAttribute('data-adtest', 'on');
                 (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -402,7 +400,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=23"></script>
+    <script src="script.js?v=24"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

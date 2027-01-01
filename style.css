@@ -310,7 +310,7 @@ button:disabled { cursor: not-allowed; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start; /* right under the top banner, and the card stays put between screens */
     padding-top: 8px;
 }
 
@@ -1831,7 +1831,8 @@ textarea::placeholder { color: var(--text-faint); }
 
 @keyframes promo-in { from { opacity: 0; transform: translateY(10px); } }
 
-/* Line after a reveal. Its space is kept in every phase so the game doesn't jump. */
+/* Line after a reveal. Wide screens keep its space in every phase so the game doesn't jump; narrower ones
+   don't, so the ad under the game can sit close (the Ads section). */
 .round-promo {
     margin: 12px 0 0;
     min-height: 24px;
@@ -1983,26 +1984,28 @@ textarea::placeholder { color: var(--text-faint); }
    Ads
    ========================================================================== */
 
-/* The banner under the game sits close to it (index.html sets its size): 32px under the buttons, right
-   under the card on the pass-the-phone screen, and under the app line after a reveal. "Next" would leave
-   it under a finger, so script.js holds it lower for a moment. */
+/* The banner under the game (index.html sets the sizes): 8px under whatever is above it, which is the
+   buttons, the card on the pass-the-phone screen, or the app line after a reveal. "Next" would leave it
+   under a finger, so script.js holds it lower for a moment. */
 .ad-slot { width: 100%; }
-.stage > .ad-slot { margin-top: 32px; }
-.stage > .board.is-ready ~ .ad-slot { margin-top: -32px; } /* up into the empty button row */
-.stage > .board[data-phase="reveal"] ~ .round-promo:not([hidden]) ~ .ad-slot { margin-top: 16px; }
-/* The app line only shows after a reveal: on phones, don't hold its space above the banner otherwise. */
-@media (max-width: 519px) { .stage > .board:not([data-phase="reveal"]) ~ .round-promo { display: none; } }
+.stage > .ad-slot { margin-top: 8px; }
+@media (max-width: 1339px) {
+    /* The app line takes room only while it shows, not before. */
+    .stage > .round-promo:not(.is-visible) { display: none; }
+    /* Pass-the-phone screen: drawn up over the empty button row. Moved, not re-spaced, so the card
+       stays where it is from one screen to the next. */
+    .stage > .board.is-ready ~ .ad-slot { position: relative; top: -78px; }
+}
 /* The narrowest phones: let the 320px banner use the side padding. */
 @media (max-width: 351px) { .stage > .ad-slot { width: calc(100% + 32px); } }
 /* Unfilled keeps its space, so the game doesn't shift mid-turn. */
 .ad-slot:has(> ins[data-ad-status="unfilled"]) { visibility: hidden; }
 
-/* The slim banner under the header: 16px from the menu buttons above and the team buttons below, and
-   far from the buttons the game is played with. */
-.ad-bar { margin: 8px 0; }
+/* The banner under the header. The header and the game already leave 8px above and below it. */
 @media (max-width: 351px) { .ad-bar { margin-left: -16px; margin-right: -16px; } }
 .ad-bar:has(> ins[data-ad-status="unfilled"]) { visibility: hidden; }
-@media (min-width: 1340px) { .ad-bar { display: none; } }
+/* 728px is wider than the game's column: centred over it. */
+@media (min-width: 760px) and (min-height: 700px) { .ad-bar { width: 728px; margin-left: calc(50% - 364px); } }
 
 /* Wide screens have an empty right margin: 150px clear of the game. */
 @media (min-width: 1340px) {

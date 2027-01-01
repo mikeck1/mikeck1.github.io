@@ -848,23 +848,27 @@
 
     let adHold;
 
-    /** The pass-the-phone screen is shorter, so the banner under the game would jump up to where "Next"
-     *  was. Holds it below that spot for a moment, so a second tap can't land on the ad. */
-    function holdAdBelow(bottom) {
+    /** A tap can change the screen and leave the banner under the game where the button was (after
+     *  "Next", or when the hand-over box closes). Holds it below that spot for a moment, so a second
+     *  tap can't land on the ad. */
+    function holdAdBelow(spot) {
         const slot = $('.stage > .ad-slot');
         clearTimeout(adHold);
         slot.style.marginTop = '';
-        const base = parseFloat(getComputedStyle(slot).marginTop);
-        // A few passes: on tall screens the game is centred, so added space moves the banner only half as far.
-        let extra = 0;
-        for (let i = 0; i < 6; i++) {
-            const short = bottom + 24 - slot.getBoundingClientRect().top;
-            if (short <= 0) break;
-            extra += short;
-            slot.style.marginTop = `${base + extra}px`;
-        }
-        if (extra) adHold = setTimeout(() => { slot.style.marginTop = ''; }, 1500);
+        const ad = slot.querySelector('ins').getBoundingClientRect();
+        if (ad.top > spot.bottom + 6 || ad.bottom < spot.top || ad.left > spot.right || ad.right < spot.left) return;
+        const margin = parseFloat(getComputedStyle(slot).marginTop);
+        slot.style.marginTop = `${margin + spot.bottom + 24 - ad.top}px`;
+        adHold = setTimeout(() => { slot.style.marginTop = ''; }, 1500);
     }
+
+    // Taken before the button does its work (a closing box has no size afterwards), acted on after it.
+    document.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        const spot = button.getBoundingClientRect();
+        setTimeout(() => holdAdBelow(spot), 0);
+    }, true);
 
     function nextRound() {
         if (state.phase !== 'reveal' || suspense) return;
@@ -875,9 +879,7 @@
         state.card = null;
         state.guess = MIDDLE;
         state.lastScore = null;
-        const nextButton = actionsEl.querySelector('[data-act="next"]')?.getBoundingClientRect();
         render();
-        if (nextButton) holdAdBelow(nextButton.bottom);
         webAds.betweenTurns();
     }
 
@@ -1632,7 +1634,7 @@
             if (!on) return;
             for (const link of document.querySelectorAll('a[data-ct]')) link.href = appStoreUrl(link.dataset.ct);
             footerLink.hidden = false;
-            roundPromo.hidden = false; // keeps its space so nothing jumps; update() shows the text
+            roundPromo.hidden = false; // update() shows it after a reveal
             if (bannerOn && !dismissed) showBanner();
 
             $('#appPromoClose').addEventListener('click', () => dismiss());
