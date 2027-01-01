@@ -20,12 +20,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <!-- ?v= makes old service workers fetch fresh copies; keep in sync with sw.js PRECACHE -->
-    <link rel="stylesheet" href="style.css?v=17" />
-    <!-- The ad banner's size. Google supports sizing an ad unit from CSS in the page, not from a stylesheet file. -->
+    <link rel="stylesheet" href="style.css?v=18" />
+    <!-- The ad banners' sizes. Google supports sizing an ad unit from CSS in the page, not from a stylesheet file. -->
     <style>
         .web-ad { width: 320px; height: 100px; margin: 0 auto; }
         @media (min-width: 520px) and (min-height: 520px) { .web-ad { width: 468px; height: 60px; } }
         @media (min-width: 1340px) { .web-ad { width: 160px; height: 600px; } }
+        .web-bar { width: 320px; height: 50px; margin: 0 auto; }
+        @media (min-width: 520px) and (min-height: 520px) { .web-bar { width: 468px; height: 60px; } }
+        @media (min-width: 1340px) { .web-bar { display: none !important; } }
     </style>
 
     <!-- Google tag (gtag.js) -->
@@ -118,6 +121,22 @@
             </nav>
         </header>
 
+        <!-- A slim second banner under the header, on screen all through a turn. Hidden on wide screens,
+             which have the ad in the right margin (the <style> block in the head). -->
+        <div class="ad-bar" aria-label="Advertisement">
+            <ins class="adsbygoogle web-bar" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812"></ins>
+        </div>
+        <script>
+            (function () {
+                var ins = document.querySelector('.ad-bar ins');
+                // Wide screens hide the bar. Taken out before the push, or Google would still load an ad nobody sees.
+                if (getComputedStyle(ins).display === 'none') { ins.parentNode.remove(); return; }
+                // A test device and local testing ask for test ads only.
+                if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ins.setAttribute('data-adtest', 'on');
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            })();
+        </script>
+
         <main class="stage">
             <section class="scoreboard" id="scoreboard" aria-label="Scores"></section>
 
@@ -187,20 +206,21 @@
                     <svg class="i"><use href="#i-x"/></svg>
                 </button>
             </p>
+
+            <!-- AdSense display unit "ThisClose web - below game": right under the game, or in the right margin
+                 on wide screens (style.css). Its size is set in the <style> block in the head. -->
+            <div class="ad-slot" aria-label="Advertisement">
+                <ins class="adsbygoogle web-ad" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812"></ins>
+            </div>
+            <script>
+                (function () {
+                    // A test device and local testing ask for test ads only.
+                    if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
+                })();
+            </script>
         </main>
 
-        <!-- AdSense display unit "ThisClose web - below game": between the game and the app banner, or in the
-             right margin on wide screens (style.css). Its size is set in the <style> block in the head. -->
-        <div class="ad-slot" aria-label="Advertisement">
-            <ins class="adsbygoogle web-ad" style="display:block" data-ad-client="ca-pub-7738904226951665" data-ad-slot="1154953812"></ins>
-        </div>
-        <script>
-            (function () {
-                // A test device and local testing ask for test ads only.
-                if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
-                (window.adsbygoogle = window.adsbygoogle || []).push({});
-            })();
-        </script>
 
         <!-- iPhone app promotion (script.js decides who sees it; Safari on iOS gets Apple's banner instead) -->
         <aside class="app-promo" id="appPromo" aria-label="ThisClose app for iPhone and iPad" hidden>
@@ -382,7 +402,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=22"></script>
+    <script src="script.js?v=23"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

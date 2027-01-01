@@ -675,8 +675,6 @@
         const revealed = phase === 'reveal' && !suspense;
 
         board.dataset.phase = phase;
-        // Once there are buttons lower down, the ad banner moves clear of them and stays (style.css).
-        if (phase !== 'ready' || noCards) $('.app').classList.add('is-playing');
         board.classList.toggle('is-ready', phase === 'ready' && !noCards);
         board.classList.toggle('can-drag', phase === 'guess');
         board.classList.toggle('show-spot', phase === 'clue' || revealed);
@@ -848,6 +846,26 @@
         }, 900);
     }
 
+    let adHold;
+
+    /** The pass-the-phone screen is shorter, so the banner under the game would jump up to where "Next"
+     *  was. Holds it below that spot for a moment, so a second tap can't land on the ad. */
+    function holdAdBelow(bottom) {
+        const slot = $('.stage > .ad-slot');
+        clearTimeout(adHold);
+        slot.style.marginTop = '';
+        const base = parseFloat(getComputedStyle(slot).marginTop);
+        // A few passes: on tall screens the game is centred, so added space moves the banner only half as far.
+        let extra = 0;
+        for (let i = 0; i < 6; i++) {
+            const short = bottom + 24 - slot.getBoundingClientRect().top;
+            if (short <= 0) break;
+            extra += short;
+            slot.style.marginTop = `${base + extra}px`;
+        }
+        if (extra) adHold = setTimeout(() => { slot.style.marginTop = ''; }, 1500);
+    }
+
     function nextRound() {
         if (state.phase !== 'reveal' || suspense) return;
         state.current = (state.current + 1) % state.teams.length;
@@ -857,7 +875,9 @@
         state.card = null;
         state.guess = MIDDLE;
         state.lastScore = null;
+        const nextButton = actionsEl.querySelector('[data-act="next"]')?.getBoundingClientRect();
         render();
+        if (nextButton) holdAdBelow(nextButton.bottom);
         webAds.betweenTurns();
     }
 

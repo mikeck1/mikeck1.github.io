@@ -268,6 +268,9 @@ button:disabled { cursor: not-allowed; }
 
 .brand-name b { font-weight: 700; color: var(--brand); }
 
+/* Next to the five menu buttons there isn't always room for the name: just the icon then, never "ThisCl…". */
+@media (max-width: 413px), (min-width: 561px) and (max-width: 599px) { .brand-name { display: none; } }
+
 .topbar-actions { display: flex; gap: 6px; }
 
 .tb-btn {
@@ -1894,7 +1897,6 @@ textarea::placeholder { color: var(--text-faint); }
 }
 
 @media (max-width: 360px) {
-    .brand-name { display: none; }
     .app-promo-icon { width: 38px; height: 38px; }
     .app-promo-icon .i { width: 22px; height: 22px; }
     .scoring-row { grid-template-columns: repeat(3, 1fr); }
@@ -1981,25 +1983,30 @@ textarea::placeholder { color: var(--text-faint); }
    Ads
    ========================================================================== */
 
-/* Between the game and the app banner, its space kept from the start (index.html sets the size). On the
-   first screen it sits 150px under the only button, so phones show it without scrolling. Once a turn
-   starts (script.js adds .is-playing) it drops to 150px under the lower buttons and stays there, so it
-   never moves up under a finger that just tapped. */
+/* The banner under the game sits close to it (index.html sets its size): 32px under the buttons, right
+   under the card on the pass-the-phone screen, and under the app line after a reveal. "Next" would leave
+   it under a finger, so script.js holds it lower for a moment. */
 .ad-slot { width: 100%; }
-.app > .ad-slot { margin: -58px auto 32px; }
-.app.is-playing > .ad-slot { margin-top: 98px; }
-.app > .ad-slot:has(~ .app-promo:not([hidden])) { margin-bottom: 0; }
-/* No "get the iPhone app" line under the buttons (Android): the ad makes up that space itself. */
-.app:has(.round-promo[hidden]) > .ad-slot { margin-top: -2px; }
-.app.is-playing:has(.round-promo[hidden]) > .ad-slot { margin-top: 154px; }
+.stage > .ad-slot { margin-top: 32px; }
+.stage > .board.is-ready ~ .ad-slot { margin-top: -32px; } /* up into the empty button row */
+.stage > .board[data-phase="reveal"] ~ .round-promo:not([hidden]) ~ .ad-slot { margin-top: 16px; }
+/* The app line only shows after a reveal: on phones, don't hold its space above the banner otherwise. */
+@media (max-width: 519px) { .stage > .board:not([data-phase="reveal"]) ~ .round-promo { display: none; } }
 /* The narrowest phones: let the 320px banner use the side padding. */
-@media (max-width: 351px) { .app > .ad-slot { width: calc(100% + 32px); margin-left: -16px; margin-right: -16px; } }
+@media (max-width: 351px) { .stage > .ad-slot { width: calc(100% + 32px); } }
 /* Unfilled keeps its space, so the game doesn't shift mid-turn. */
 .ad-slot:has(> ins[data-ad-status="unfilled"]) { visibility: hidden; }
 
+/* The slim banner under the header: 16px from the menu buttons above and the team buttons below, and
+   far from the buttons the game is played with. */
+.ad-bar { margin: 8px 0; }
+@media (max-width: 351px) { .ad-bar { margin-left: -16px; margin-right: -16px; } }
+.ad-bar:has(> ins[data-ad-status="unfilled"]) { visibility: hidden; }
+@media (min-width: 1340px) { .ad-bar { display: none; } }
+
 /* Wide screens have an empty right margin: 150px clear of the game. */
 @media (min-width: 1340px) {
-    .app > .ad-slot, .app.is-playing > .ad-slot { position: absolute; top: 96px; left: calc(50% + 490px); width: 160px; margin: 0 !important; }
+    .stage > .ad-slot { position: absolute; top: 96px; left: calc(50% + 490px); width: 160px; margin: 0 !important; }
 }
 
 .bonus-offer {
