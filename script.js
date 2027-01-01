@@ -1652,7 +1652,7 @@
 
     const webAds = (() => {
         const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-        const on = H5_ADS || (local && new URLSearchParams(location.search).get('h5ads') === '1');
+        const on = H5_ADS || window.thisCloseAdTest || (local && new URLSearchParams(location.search).get('h5ads') === '1');
         let turns = 0;
         let last = Date.now(); // the first full-screen ad waits too
         const push = (o) => (window.adsbygoogle = window.adsbygoogle || []).push(o);
@@ -1818,6 +1818,11 @@
         state = loadState();
         appPromo.start();
         webAds.start();
+        const adTest = new URLSearchParams(location.search).get('adtest');
+        if (adTest === '1' || adTest === '0') {
+            // After the dialogs below have opened, so the note is on top of them.
+            setTimeout(() => toast(window.thisCloseAdTest ? 'Test device: this browser gets test ads' : 'Test ads off in this browser', { duration: 6000 }), 600);
+        }
         defaultDeck = await loadDefaultDeck();
         if (store.get(BONUS_KEY)) defaultDeck = pairsFromList([...defaultDeck, ...(await loadBonusCards())]).cards;
         deck = loadDeck();

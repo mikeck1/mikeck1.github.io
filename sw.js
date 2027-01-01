@@ -5,14 +5,14 @@
 // player is offline or the network is very slow.
 //
 // Bump CACHE_NAME only when you change the PRECACHE list below.
-const CACHE_NAME = 'thisclose-cache-v13';
+const CACHE_NAME = 'thisclose-cache-v14';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
   './',
   './index.html',
   './style.css?v=16',
-  './script.js?v=19',
+  './script.js?v=20',
   './theme.js?v=14',
   './clues.json',
   './bonus.json',

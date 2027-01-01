@@ -33,7 +33,25 @@
             gtag('config', 'G-HZ0TQPSV7S');
         }
     </script>
+    <!-- ?adtest=1 marks this browser as a test device: test ads only, the in-game ones included.
+         ?adtest=0 undoes it. -->
+    <script>
+        (function () {
+            var param = new URLSearchParams(location.search).get('adtest');
+            var on = param === '1';
+            try {
+                if (param === '1') localStorage.setItem('thisclose.adTest', '1');
+                if (param === '0') localStorage.removeItem('thisclose.adTest');
+                on = localStorage.getItem('thisclose.adTest') === '1';
+            } catch (e) { /* storage blocked: the address alone decides */ }
+            window.thisCloseAdTest = on;
+        })();
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7738904226951665" data-ad-frequency-hint="60s" crossorigin="anonymous"></script>
+    <script>
+        // Google's test mode for the in-game ads, set on the loader above before it runs.
+        if (window.thisCloseAdTest) document.querySelector('script[src*="adsbygoogle.js"]').setAttribute('data-adbreak-test', 'on');
+    </script>
 </head>
 
 <body>
@@ -203,8 +221,8 @@
     </div>
     <script>
         (function () {
-            // Local testing asks for test ads only.
-            if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
+            // A test device and local testing ask for test ads only.
+            if (window.thisCloseAdTest || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('.ad-slot ins').setAttribute('data-adtest', 'on');
             (window.adsbygoogle = window.adsbygoogle || []).push({});
         })();
     </script>
@@ -358,7 +376,7 @@
 
     <div class="flash" id="flash" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <script src="script.js?v=19"></script>
+    <script src="script.js?v=20"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
